@@ -195,6 +195,42 @@ final class PlanTests: XCTestCase {
         XCTAssertEqual(act.step, "scheduled", "An unknown status is ignored")
     }
 
+    // MARK: Free plan limit on every path (Fable, PR #163 review, Nov 28, 2026)
+
+    func testLimit_aFourthPersonIsStoppedButAPlannedOneIsNot() {
+        let planned: Set<UUID> = [UUID(), UUID(), UUID()]
+        XCTAssertFalse(PlanLimit.allows(personID: UUID(), plannedPeople: planned, hasLifetime: false),
+                       "A fourth person is stopped: \"I'll get one myself\" and finds must open the limit sheet")
+        XCTAssertTrue(PlanLimit.allows(personID: planned.first!, plannedPeople: planned, hasLifetime: false))
+        XCTAssertTrue(PlanLimit.allows(personID: UUID(), plannedPeople: planned, hasLifetime: true))
+    }
+
+    @MainActor
+    func testLimit_recordDoneWritesACardPastTheLimit() throws {
+        try XCTSkipIf(Purchases.shared.hasLifetime, "Needs a test host without Lifetime")
+        let model = AppModel(inMemory: true)
+        let cal = Calendar.current
+        let soon = cal.date(byAdding: .day, value: 20, to: Date())!
+        let c = cal.dateComponents([.month, .day], from: soon)
+        var people: [Person] = []
+        for name in ["Ada", "Ben", "Cora", "Dev"] {
+            people.append(model.addPerson(name: name, fullName: name, contactID: nil, month: c.month!, day: c.day!, year: nil))
+        }
+        // Three free plans in use.
+        for p in people.prefix(3) {
+            let m = try XCTUnwrap(model.nextMoment(for: p))
+            let act = model.addPart(to: m, kind: .gift, label: nil)
+            XCTAssertTrue(model.setStep(act, "idea"))
+        }
+        let dev = people[3]
+        XCTAssertFalse(model.canPlan(dev), "A fourth person is past the limit")
+        let card = model.addPart(to: try XCTUnwrap(model.nextMoment(for: dev)), kind: .card, label: nil)
+        XCTAssertFalse(model.setStep(card, "idea"), "Planning is stopped past the limit")
+        XCTAssertEqual(card.step ?? "open", "open")
+        model.recordDone(card, "written")
+        XCTAssertEqual(card.step, "written", "A mailed or shared card is recorded as done past the limit")
+    }
+
     // MARK: Nudge (2.4)
 
     private func part(_ name: String, _ family: PartSteps.Family, _ step: String = "open", typed: Bool = false) -> PlanNudge.Part {

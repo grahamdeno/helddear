@@ -21,6 +21,19 @@ From Nov 20, 2026, status, decisions, scope and the backlog live here.
   fix, PR #161, merged Nov 28 as a4686b4 on Graham's merge go after Fable's pass at e4fb2d3: unit tests 392 of 392,
   tip UI tests 2 of 2 (`TipTests`, the walk's "tips" setup). It reaches the phone only with the next test build
   (1063), which needs Graham's test build go.
+- **Build 1063 phone checks (Nov 28, 2026):** each first-use tip on Home, a person's page, a holiday page and the ideas
+  page showed once and stayed gone after "Got it" and after reopening the app: passed on Graham's phone. U2 and U4
+  can't appear on his phone (Lifetime, Apple Intelligence), so the walk checks them instead (Graham, Nov 28).
+- **PR #163 merged Nov 28, 2026 (00fd920)** on Graham's merge go after Fable's pass at d5b74a7: every free-limit
+  Lifetime screen names the three people (U4 was missing from the guided part flow and finds); the walk's
+  "free-no-ai" setup checks U2 and U4 (both pass, run 46164185903). Unit tests 392 of 392.
+- **Approved for 1.0 (Graham, Nov 28, 2026):** tips get their own look (lighter fill, oxblood edge) and a spotlight
+  that dims the rest of the screen (dim, not blur, on Fable's advice); "Show the tips again" in How Held Dear works
+  (PR #164). Bug fix: past the free limit, a mailed or shared card is still recorded as done, "I'll get one myself"
+  opens the limit sheet, and finds check the limit before adding a part.
+- **PR #164 merged Nov 28, 2026 (ce2a20d)** on Graham's merge go after Fable's pass at 0d55bdb: tips' own look,
+  the dim spotlight (decided once the page settles; Home and pushed pages), "Show the tips again". Unit tests 392 of
+  392; tip UI tests 5 of 5 in light and in dark (walk run 46180153289).
 
 - **Store:** not released and never submitted. App Store Connect record "Held Dear: Your People" (Apple ID
   6833744147). Latest TestFlight build: **1053**, from `main` at 4e24a2f, uploaded Nov 24 (first build with working
@@ -324,9 +337,16 @@ budgets, group gifts from several givers.
 - **Phone checks for the next test build (first-use audit):** the free-limit screen names the three planned people
   (U4); Home's "Plan [name]'s birthday" button on a phone without Apple Intelligence (U2); each first-use tip appears
   once on Home, a person's page, a holiday page and the ideas page, and stays gone after "Got it" and after reopening
-  the app (added Nov 28, 2026, PR #161).
+  the app (added Nov 28, 2026, PR #161). The dim behind a tip fades in about a third of a second after the page opens:
+  confirm it doesn't feel late, and that a quick tap doesn't clear a tip before it's read (Fable, PR #164). After
+  "Show the tips again" (You > How Held Dear works), Home and Christmas show their tips with the dim.
 - **1.1, from Fable's pass of PR #161 (Nov 28, 2026):** Home's name and main button shrink while the Home tip shows.
   Run the tips walk at large text too, so a tip is seen at the biggest sizes.
+- **1.1, from the free-no-ai walk (Nov 28, 2026):** Home without Apple Intelligence reads "Time to find something."
+  above "Plan [name]'s birthday"; make the line match the button.
+- **1.1, from Fable's review of PR #165 (Nov 28, 2026):** a shared digital card is free and counts its person as
+  planned, which gets around the three-plan limit. Option to consider: only the first three people count toward
+  the limit.
 
 - **For 1.1, from the first-use audit (Fable, Nov 25, 2026):** U13, rename the "Share day" label to say what it does.
   U14, sharing from other apps is hard to find (the share-ideas tip covers it for 1.0; revisit). U15, a clearer line in

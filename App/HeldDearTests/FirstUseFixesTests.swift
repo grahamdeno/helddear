@@ -8,6 +8,9 @@ final class FirstUseFixesTests: XCTestCase {
                        "Plans for three people are free. Yours are Ada, Ben and Cora. Lifetime adds plans for everyone.")
         XCTAssertEqual(PlanLimit.limitLine(names: ["Ada"]),
                        "Plans for three people are free. Yours is Ada. Lifetime adds plans for everyone.")
+        XCTAssertEqual(PlanLimit.limitLine(names: ["Dev", "Ada", "Cora", "Ben"]),
+                       "Plans for three people are free, and yours are in use. Lifetime adds plans for everyone.",
+                       "More than three (a sent card counts past the limit) gets the line without names")
         XCTAssertNil(PlanLimit.limitLine(names: []))
         XCTAssertNil(PlanLimit.limitLine(names: [""]))
     }
