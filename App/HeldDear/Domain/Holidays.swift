@@ -153,9 +153,12 @@ enum PlanLimit {
 
     /// U4 (first-use audit, Nov 25, 2026): when the limit opens Lifetime, say who already has the free plans.
     /// "Plans for three people are free. Yours are Ada, Ben and Cora. Lifetime adds plans for everyone."
+    /// More than three (a sent card always counts, PR #165): "Plans for three people are free, and yours are in use.
+    /// Lifetime adds plans for everyone." (Graham, Nov 28, 2026).
     static func limitLine(names: [String]) -> String? {
         let n = names.filter { !$0.isEmpty }.sorted()
         guard !n.isEmpty else { return nil }
+        if n.count > freePeople { return "Plans for three people are free, and yours are in use. Lifetime adds plans for everyone." }
         let list = n.count == 1 ? n[0] : n.dropLast().joined(separator: ", ") + " and " + n.last!
         return "Plans for three people are free. Yours \(n.count == 1 ? "is" : "are") \(list). Lifetime adds plans for everyone."
     }
