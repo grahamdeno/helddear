@@ -31,6 +31,11 @@ From Nov 20, 2026, status, decisions, scope and the backlog live here.
   that dims the rest of the screen (dim, not blur, on Fable's advice); "Show the tips again" in How Held Dear works
   (PR #164). Bug fix: past the free limit, a mailed or shared card is still recorded as done, "I'll get one myself"
   opens the limit sheet, and finds check the limit before adding a part.
+- **Build 1064 (main cd6b84e, Nov 28, 2026), phone checks passed on Graham's phone:** "Show the tips again" resets
+  the tips; Home's tip shows with the dim, the screen stays readable and the dim's timing feels right; a tap on the
+  dim clears the tip and opens nothing; the holiday page's tip shows with the dim. VoiceOver check skipped by Graham.
+- **PR #165 merged Nov 28, 2026 (cd6b84e):** free plan limit on every path; limit line past three people (Graham
+  approved the wording).
 - **PR #164 merged Nov 28, 2026 (ce2a20d)** on Graham's merge go after Fable's pass at 0d55bdb: tips' own look,
   the dim spotlight (decided once the page settles; Home and pushed pages), "Show the tips again". Unit tests 392 of
   392; tip UI tests 5 of 5 in light and in dark (walk run 46180153289).
