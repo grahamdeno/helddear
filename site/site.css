@@ -161,3 +161,16 @@ footer nav { display: flex; flex-wrap: wrap; gap: 1.5rem; }
   .mark.now b { animation: settle 1.2s ease-out .3s both; }
   @keyframes settle { from { opacity: 0; transform: translateY(.4rem); } to { opacity: 1; transform: none; } }
 }
+
+/* Short home page (Dec 14, 2026): headline, three screenshots, three points, one price line. */
+.hero-short { text-align: center; padding-block: 3.5rem 1.5rem; }
+.hero-short h1 { margin-inline: auto; max-width: 16ch; }
+.hero-short .lede { margin: 1.25rem auto 1.5rem; max-width: 34rem; }
+.shots { display: flex; justify-content: center; gap: 1.5rem; padding-block: 1rem 2.5rem; }
+.shots img { width: min(260px, 30vw); height: auto; border-radius: 2rem; box-shadow: 0 1.25rem 3rem rgba(28, 26, 23, .18); }
+.points { display: flex; flex-wrap: wrap; justify-content: center; gap: .75rem 2rem; text-align: center; padding-block: .5rem 1rem; }
+.points p { margin: 0; color: var(--muted); }
+.points strong, .price-line strong { color: var(--ink); font-weight: 600; }
+.price-line { text-align: center; color: var(--muted); padding-block: .5rem 3rem; }
+.hero-short p, .price-line p { margin-inline: auto; }
+@media (max-width: 40rem) { .shots img:nth-child(3) { display: none; } .shots img { width: 44vw; } }
