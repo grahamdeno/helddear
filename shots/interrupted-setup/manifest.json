@@ -1,0 +1,17 @@
+[
+  {
+    "attachments" : [
+      {
+        "configurationName" : "Test Scheme Action",
+        "deviceId" : "3A3833F0-9ECC-41F1-AACC-C86662581AFB",
+        "deviceName" : "iPhone 17 Pro",
+        "exportedFileName" : "BEDAAAB8-5B79-451A-9361-6EB7091883A6.mp4",
+        "isAssociatedWithFailure" : false,
+        "suggestedHumanReadableName" : "Screen Recording 2026-12-17 at 11.54.28 PM.mp4",
+        "timestamp" : 1797551668.242
+      }
+    ],
+    "testIdentifier" : "InterruptedSetupTests/testQuitInTheMiddleOfSetup()",
+    "testIdentifierURL" : "test://com.apple.xcode/HeldDear/HeldDearUITests/InterruptedSetupTests/testQuitInTheMiddleOfSetup"
+  }
+]
