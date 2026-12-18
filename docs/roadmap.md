@@ -351,6 +351,15 @@ budgets, group gifts from several givers.
   5. The add-someone and save-an-idea fields keep a half-typed line across a quit, cleared after Save or close.
   6. Quitting while choosing people in setup reopens on that step with earlier picks still checked.
   Done when: FirstDateTests pass, and the journeys and interrupted-setup walks pass their assertions.
+  **Merged Dec 17, 2026 (5fe81cf)** on Graham's merge go after Fable's pass at f361df0: 401 tests, 0 failures;
+  journeys 7 of 7 and interrupted setup 1 of 1 in ux-walk run 50203860659.
+- **Two leftovers from Fable's pass of PR #168 (Graham, before release, Dec 17, 2026):** answering "Is March 3
+  Quinn's birthday?" never deletes a plan already started on that day (the kind of day changes in place); a double
+  tap on Save with "birthday" or "anniversary" typed in the line adds one person.
+- **Mailed-card server (Dec 17, 2026):** Handwrytten reset every API key on Dec 9; Grok created the key "Held Dear
+  mail server" and replaced HANDWRYTTEN_API_KEY on helddear-mail (all environments) on Graham's go. Production
+  (cd2602f, same build) and the card-test server were redeployed; both load the card list. Production is still on
+  Stripe's test key.
 - **1.1, from Fable's pass of PR #158 (Nov 27, 2026):** hide "+ Add to Birthday" on a day with no parts, so "Plan
   [name]'s birthday" is the only start (PersonPlanSection.swift). Make the walk's Person step wait for the screen to
   settle before the picture (the current one shows the People bar mid-transition).

@@ -94,5 +94,28 @@ final class FirstDateTests: XCTestCase {
         model.delete(ben)
         XCTAssertFalse(model.firstDateUnanswered(ben), "Removing the person clears it")
     }
-}
 
+    /// Fable, PR #168 pass: answering "Is March 3 Quinn's birthday?" never deletes a plan started on that day.
+    func testChangingTheKindKeepsAPlanAlreadyStarted() throws {
+        let model = AppModel(inMemory: true)
+        let quinn = try XCTUnwrap(saveQuinn(model))
+        let moment = try XCTUnwrap(model.nextMoment(for: quinn))
+        let gift = model.addPart(to: moment, kind: .gift, label: "Blue skates")
+        model.finishTypedPerson(quinn, as: .anniversary, year: 2010)
+        XCTAssertNil(quinn.birthday, "The day is now an anniversary")
+        XCTAssertEqual(quinn.occasions.count, 1)
+        XCTAssertEqual(quinn.occasions.first?.type, .anniversary)
+        XCTAssertEqual(quinn.occasions.first?.month, 3)
+        let after = try XCTUnwrap(model.nextMoment(for: quinn))
+        XCTAssertEqual(after.id, moment.id, "The same moment, not a new one")
+        XCTAssertTrue(after.planParts.contains { $0.id == gift.id }, "The plan's part is still there")
+    }
+
+    /// Fable, PR #168 pass: a double tap on the typed "birthday" path lets one save through.
+    func testOnceGateLetsOneSaveThrough() {
+        var gate = OnceGate()
+        XCTAssertTrue(gate.pass(), "The first tap saves")
+        XCTAssertFalse(gate.pass(), "A second tap while it runs saves nothing")
+        XCTAssertFalse(gate.pass())
+    }
+}

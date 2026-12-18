@@ -544,9 +544,19 @@ final class AppModel: ObservableObject {
     func changeFirstDate(_ person: Person, to type: OccasionType, year: Int?, eventName: String? = nil) {
         guard type != .birthday, let birthday = person.birthday else { return }
         let month = birthday.month, day = birthday.day
+        let when = year ?? (type.kind == .once ? Calendar.current.component(.year, from: OccasionDates.nextDate(month: month, day: day, onOrAfter: Calendar.current.startOfDay(for: Date()))) : nil)
+        // A plan already started on that day is never lost (Fable, PR #168 pass, Dec 17, 2026): change the kind of day
+        // in place, so the day, its moment and its parts stay.
+        if birthday.moments.contains(where: { !$0.planParts.isEmpty }) {
+            birthday.typeRaw = type.rawValue
+            birthday.birthYear = when
+            birthday.partnerName = type == .event ? eventName : nil
+            MomentEngine.refresh(context)
+            commit()
+            return
+        }
         context.delete(birthday)
         context.moc.processPendingChanges()   // The person's occasions drop the birthday before moments refresh.
-        let when = year ?? (type.kind == .once ? Calendar.current.component(.year, from: OccasionDates.nextDate(month: month, day: day, onOrAfter: Calendar.current.startOfDay(for: Date()))) : nil)
         addOccasion(person, type: type, month: month, day: day, year: when, partnerName: type == .event ? eventName : nil)
     }
 
