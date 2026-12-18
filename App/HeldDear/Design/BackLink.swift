@@ -20,6 +20,7 @@ struct PageTitle: ViewModifier {
                     .sharedBackgroundVisibility(.hidden)
             }
             .background(BackButtonWords().frame(width: 0, height: 0).accessibilityHidden(true))
+            .background(PageTitle.swipeBack)
     }
 }
 
@@ -48,4 +49,35 @@ private struct BackButtonWords: UIViewControllerRepresentable {
 extension View {
     /// The name this page gives the back button on the page pushed after it.
     func pageTitle(_ title: String) -> some View { modifier(PageTitle(title: title)) }
+}
+
+/// A page that hides the bar (a person's page, over the photo) also loses swiping from the left edge to go back. This turns the swipe back on,
+/// only in the navigation stack of a pushed page (Fable N3, Nov 21, 2026). It used to be changed for
+/// every navigation controller in the app, flows and sheets included.
+private final class SwipeBackDelegate: NSObject, UIGestureRecognizerDelegate {
+    static let shared = SwipeBackDelegate()
+    weak var navigation: UINavigationController?
+
+    func gestureRecognizerShouldBegin(_ gestureRecognizer: UIGestureRecognizer) -> Bool {
+        (navigation?.viewControllers.count ?? 0) > 1
+    }
+}
+
+private struct SwipeBackEnabler: UIViewControllerRepresentable {
+    final class Controller: UIViewController {
+        override func viewDidAppear(_ animated: Bool) {
+            super.viewDidAppear(animated)
+            guard let nav = navigationController, let pop = nav.interactivePopGestureRecognizer else { return }
+            let delegate = SwipeBackDelegate.shared
+            delegate.navigation = nav
+            pop.delegate = delegate
+            pop.isEnabled = true
+        }
+    }
+    func makeUIViewController(context: Context) -> Controller { Controller() }
+    func updateUIViewController(_ controller: Controller, context: Context) {}
+}
+
+extension PageTitle {
+    static var swipeBack: some View { SwipeBackEnabler().frame(width: 0, height: 0).accessibilityHidden(true) }
 }
