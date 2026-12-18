@@ -336,6 +336,13 @@ budgets, group gifts from several givers.
 
 ## Small follow-ups
 
+- **Bug (approved Dec 17, 2026; PR #168): a person typed in "Add someone" is lost if the app closes before the kind
+  of day is chosen.** Now: type "Quinn, March 3", Save, then close the app on "What is March 3 for Quinn?"; on reopen
+  Quinn is gone. Expected: Quinn is saved when Save is tapped, and closing the app at any later step keeps Quinn with
+  March 3. Done when: FirstDateTests pass and the walk's quit-and-reopen step (JourneyTests, branch walk/journeys)
+  shows Quinn in Everyone. Found by the lifecycle walk, ux-walk run 50192013072.
+- **1.1, from the lifecycle walk (Dec 17, 2026):** keep a half-typed line in the add-someone and save-an-idea fields
+  across a quit.
 - **1.1, from Fable's pass of PR #158 (Nov 27, 2026):** hide "+ Add to Birthday" on a day with no parts, so "Plan
   [name]'s birthday" is the only start (PersonPlanSection.swift). Make the walk's Person step wait for the screen to
   settle before the picture (the current one shows the People bar mid-transition).
