@@ -15,7 +15,9 @@ class JourneyBase: XCTestCase {
     override func setUp() {
         continueAfterFailure = true
         app = XCUIApplication()
-        app.launchArguments = ["-keepInICloud", "NO"]
+        // A property-list value, so the app reads a Bool: an unsigned simulator build has no iCloud entitlement,
+        // and starting CloudKit there traps. On a phone the entitlement is present, so this is test setup only.
+        app.launchArguments = ["-keepInICloud", "<false/>"]
     }
 
     func shot(_ name: String) {
