@@ -31,6 +31,10 @@ From Nov 20, 2026, status, decisions, scope and the backlog live here.
   that dims the rest of the screen (dim, not blur, on Fable's advice); "Show the tips again" in How Held Dear works
   (PR #164). Bug fix: past the free limit, a mailed or shared card is still recorded as done, "I'll get one myself"
   opens the limit sheet, and finds check the limit before adding a part.
+- **Build 1065 (main 1099fb9, Dec 18, 2026), phone checks passed on Graham's phone:** a person added by hand and
+  left on the "what is this day" question is kept after a quit and asked once on their page; the answer changes the
+  day in place and the question stays gone; a half-typed idea comes back after the app is swiped away. Setup resume
+  can't be recreated on a set-up phone; the walk checks it (InterruptedSetup 1 of 1).
 - **Build 1064 (main cd6b84e, Nov 28, 2026), phone checks passed on Graham's phone:** "Show the tips again" resets
   the tips; Home's tip shows with the dim, the screen stays readable and the dim's timing feels right; a tap on the
   dim clears the tip and opens nothing; the holiday page's tip shows with the dim. VoiceOver check skipped by Graham.
