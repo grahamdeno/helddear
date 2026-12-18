@@ -87,6 +87,12 @@ final class WalkTests: XCTestCase {
         }
 
         if tap("Everyone", screen: "People") {
+            // The system back button names the page you came from (design system v4, D1). Let its glass settle
+            // before the picture, so the picture shows the finished button.
+            let backButton = app.navigationBars.buttons.element(boundBy: 0)
+            XCTAssertTrue(backButton.waitForExistence(timeout: 3), "Everyone has no back button")
+            XCTAssertEqual(backButton.label, "Home", "The back button on Everyone should say Home")
+            Thread.sleep(forTimeInterval: 1)
             record("People")
             // A row in Everyone opens the person's page.
             if tap("Ada", screen: "Person from Everyone") {
