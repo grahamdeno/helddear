@@ -544,10 +544,20 @@ final class AppModel: ObservableObject {
     func changeFirstDate(_ person: Person, to type: OccasionType, year: Int?, eventName: String? = nil) {
         guard type != .birthday, let birthday = person.birthday else { return }
         let month = birthday.month, day = birthday.day
-        context.delete(birthday)
-        context.moc.processPendingChanges()   // The person's occasions drop the birthday before moments refresh.
-        let when = year ?? (type.kind == .once ? Calendar.current.component(.year, from: OccasionDates.nextDate(month: month, day: day, onOrAfter: Calendar.current.startOfDay(for: Date()))) : nil)
-        addOccasion(person, type: type, month: month, day: day, year: when, partnerName: type == .event ? eventName : nil)
+        let nextYear = Calendar.current.component(.year, from: OccasionDates.nextDate(month: month, day: day,
+                                                                                         onOrAfter: Calendar.current.startOfDay(for: Date())))
+        // A one-time day needs its coming year: a year before this one (a birth year typed with the date) would put it
+        // in the past (Fable, PR #170).
+        let when: Int? = type.kind == .once ? max(year ?? nextYear, nextYear) : year
+        // Always in place (Fable, PR #170): the day, its moments, a plan, a greeting already sent and alerts all stay.
+        birthday.typeRaw = type.rawValue
+        birthday.birthYear = when
+        birthday.partnerName = type == .event ? eventName : nil
+        // Anything already recorded for this day's moments takes the new kind too.
+        let ids = Set(birthday.moments.map(\.id))
+        for entry in person.ledger where entry.momentID.map(ids.contains) == true { entry.occasionTypeRaw = type.rawValue }
+        MomentEngine.refresh(context)
+        commit()
     }
 
     /// Adds a non-birthday occasion: an anniversary, a holiday, or a one-time life moment.

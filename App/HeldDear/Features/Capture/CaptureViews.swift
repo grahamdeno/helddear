@@ -27,6 +27,8 @@ struct AddBirthdayView: View {
     /// The person saved when Save was tapped, with the date as a birthday until the next question says otherwise.
     /// Saved first so closing the app on "What is March 3 for Quinn?" can't lose them (lifecycle walk, Dec 17, 2026).
     @State private var saved: Person?
+    /// Lets the typed "birthday" or "anniversary" save through once: a second tap while it runs adds nobody.
+    @State private var saveGate = OnceGate()
     /// The person just added, waiting on who they are to the user (one tap, or Skip for now).
     @State private var whoFor: Person?
     @State private var askPhotosFor: Person?
@@ -120,6 +122,9 @@ struct AddBirthdayView: View {
     }
 
     private func save() {
+        // Fable, PR #170: after a typed "birthday" or "anniversary" save, a second tap does nothing; the follow-up
+        // questions still show.
+        guard saveGate.isOpen else { return }
         guard let p = parsed else { showHint = true; return }
         if let existing = model.allPeople().first(where: { NameCleanup.isSamePerson(p.name, name: $0.name, fullName: $0.fullName) }) {
             if let b = existing.birthday, !text.lowercased().contains("anniversary") {
@@ -195,8 +200,10 @@ struct AddBirthdayView: View {
     /// The person is what's added; the date is whatever it's for. Typing "birthday" or "anniversary" answers it.
     private func chooseFirstDate(_ p: ParsedBirthday, contact: ContactInfo?) {
         let lower = text.lowercased()
-        if lower.contains("birthday") { addFirst(.birthday, p, contact: contact) }
-        else if lower.contains("anniversary") { addFirst(.anniversary, p, contact: contact) }
+        if lower.contains("birthday") || lower.contains("anniversary") {
+            guard saveGate.pass() else { return }
+            addFirst(lower.contains("birthday") ? .birthday : .anniversary, p, contact: contact)
+        }
         else {
             // Save the person now, with the date as a birthday, so nothing typed is lost if the app closes on the
             // next question. Someone already here (same contact) is left as they are: there is nothing to lose.
