@@ -22,6 +22,9 @@ struct AddBirthdayView: View {
     @State private var alreadyHere: (person: Person, parsed: ParsedBirthday)?
     /// A new person and the date typed for them, waiting on what the date is for.
     @State private var firstDate: (parsed: ParsedBirthday, contact: ContactInfo?)?
+    /// The person saved when Save was tapped, with the date as a birthday until the next question says otherwise.
+    /// Saved first so closing the app on "What is March 3 for Quinn?" can't lose them (lifecycle walk, Dec 17, 2026).
+    @State private var saved: Person?
     /// The person just added, waiting on who they are to the user (one tap, or Skip for now).
     @State private var whoFor: Person?
     @State private var askPhotosFor: Person?
@@ -190,7 +193,22 @@ struct AddBirthdayView: View {
         let lower = text.lowercased()
         if lower.contains("birthday") { addFirst(.birthday, p, contact: contact) }
         else if lower.contains("anniversary") { addFirst(.anniversary, p, contact: contact) }
-        else { firstDate = (p, contact) }
+        else {
+            // Save the person now, with the date as a birthday, so nothing typed is lost if the app closes on the
+            // next question. Someone already here (same contact) is left as they are: there is nothing to lose.
+            let id = contact?.id ?? pickedID(p)
+            let alreadyHere = id.map { cid in model.allPeople().contains { $0.contactID == cid } } ?? false
+            if !alreadyHere {
+                saved = model.addPerson(name: p.name, fullName: contact?.fullName, contactID: id, firstDate: .birthday,
+                                        month: p.month, day: p.day, year: p.year ?? contact?.year)
+            }
+            firstDate = (p, contact)
+        }
+    }
+
+    /// A picked contact keeps its link even without Contacts permission (the picker gave its ID).
+    private func pickedID(_ p: ParsedBirthday) -> String? {
+        missingFrom.flatMap { m in p.name.lowercased() == m.name.lowercased() ? m.id : nil }
     }
 
     private func nameEvent(_ p: ParsedBirthday, contact: ContactInfo?) -> some View {
@@ -207,11 +225,18 @@ struct AddBirthdayView: View {
 
     private func addFirst(_ type: OccasionType, _ p: ParsedBirthday, contact: ContactInfo?, eventName: String? = nil) {
         namingEvent = false
-        // A picked contact keeps its link even without Contacts permission (the picker gave its ID).
-        let picked = missingFrom.flatMap { m in p.name.lowercased() == m.name.lowercased() ? m.id : nil }
-        let person = model.addPerson(name: p.name, fullName: contact?.fullName, contactID: contact?.id ?? picked, firstDate: type,
+        let picked = pickedID(p)
+        let person: Person
+        if let already = saved {
+            // Saved on Save as a birthday: only the kind of day can change now.
+            model.changeFirstDate(already, to: type, year: p.year, eventName: eventName)
+            person = already
+            saved = nil
+        } else {
+            person = model.addPerson(name: p.name, fullName: contact?.fullName, contactID: contact?.id ?? picked, firstDate: type,
                                      month: p.month, day: p.day, year: type == .birthday ? (p.year ?? contact?.year) : p.year,
                                      eventName: eventName)
+        }
         firstDate = nil
         if type == .birthday, let id = contact?.id ?? picked, ContactWriteBack.lacksBirthday(contactID: id) {
             writeBack = (person, id, p)
@@ -252,7 +277,8 @@ struct AddBirthdayView: View {
     private func whatFor(_ p: ParsedBirthday, contact: ContactInfo?) -> some View {
         let date = OccasionDates.longDate(OccasionDates.date(month: p.month, day: p.day, year: 2028))
         let types = OccasionOffer.firstDate
-        return FlowScreen(onClose: { firstDate = nil }) {
+        // Closing here keeps the person, already saved with the date as a birthday.
+        return FlowScreen(onClose: { if saved != nil { close() } else { firstDate = nil } }) {
             Question(title: "What is \(date) for \(p.name)?", subtitle: "You can add more dates on \(p.name)'s page.")
             VStack(spacing: 0) {
                 ForEach(types, id: \.self) { t in

@@ -497,6 +497,18 @@ final class AppModel: ObservableObject {
         return person
     }
 
+    /// A person saved on Save with the typed date as a birthday, when the next question says the date is another kind of
+    /// day (lifecycle walk, Dec 17, 2026). Swaps that birthday for the right occasion on the same month and day. Use only
+    /// for a person just added this way: their birthday, and its moment, are deleted.
+    func changeFirstDate(_ person: Person, to type: OccasionType, year: Int?, eventName: String? = nil) {
+        guard type != .birthday, let birthday = person.birthday else { return }
+        let month = birthday.month, day = birthday.day
+        context.delete(birthday)
+        context.moc.processPendingChanges()   // The person's occasions drop the birthday before moments refresh.
+        let when = year ?? (type.kind == .once ? Calendar.current.component(.year, from: OccasionDates.nextDate(month: month, day: day, onOrAfter: Calendar.current.startOfDay(for: Date()))) : nil)
+        addOccasion(person, type: type, month: month, day: day, year: when, partnerName: type == .event ? eventName : nil)
+    }
+
     /// Adds a non-birthday occasion: an anniversary, a holiday, or a one-time life moment.
     func addOccasion(_ person: Person, type: OccasionType, month: Int, day: Int, year: Int?, partnerName: String? = nil,
                      partnerID: UUID? = nil) {
