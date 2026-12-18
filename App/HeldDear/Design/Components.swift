@@ -248,3 +248,62 @@ private struct HalfDisc: Shape {
         return p
     }
 }
+
+extension Face {
+    init(person: Person, size: CGFloat = 44, fill: Color? = nil) {
+        self.init(name: person.name, initials: person.initials,
+                  image: ContactsService.shared.thumbnail(contactID: person.contactID) ?? PhotoStore.load(person.photoFiles.last),
+                  size: size, fill: fill)
+    }
+}
+
+/// A placeholder tile for a photo that isn't there, or the photo itself.
+struct PhotoTile: View {
+    var image: UIImage?
+    var label: String
+    var height: CGFloat = 150
+    var radius: CGFloat = Brand.radiusArt
+
+    var body: some View {
+        ZStack {
+            if let image {
+                FaceFillImage(image: image)
+            } else {
+                Brand.faceFills[0]
+                Text(label).textStyle(.caption, color: Brand.ink.opacity(0.8)).multilineTextAlignment(.center).padding(12)
+            }
+        }
+        .frame(maxWidth: .infinity)
+        .frame(height: height)
+        .clipShape(RoundedRectangle(cornerRadius: radius, style: .continuous))
+        .accessibilityLabel(label)
+    }
+}
+
+/// The one-line input. Voice input is the keyboard's own microphone (Held Dear's dictation button was removed, Graham,
+/// Nov 25, 2026).
+struct LineField: View {
+    var label: String
+    @Binding var text: String
+    var placeholder: String = ""
+    var onSubmit: () -> Void = {}
+    @FocusState private var focused: Bool
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 6) {
+            Text(label).font(TypeStyle.caption.font).foregroundStyle(Brand.inkMuted)
+            TextField(placeholder, text: $text)
+                .font(Brand.serif(.section))
+                .foregroundStyle(Brand.ink)
+                .focused($focused)
+                .submitLabel(.done)
+                .onSubmit(onSubmit)
+                .padding(.horizontal, Brand.space4).padding(.vertical, 8)
+                .frame(minHeight: 60)
+                .overlay(alignment: .bottom) {
+                    Rectangle().fill(focused ? Brand.action : Brand.line).frame(height: 1)
+                }
+                .onTapGesture { focused = true }
+        }
+    }
+}
