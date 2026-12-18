@@ -56,6 +56,17 @@ jobs:
             device: "iPhone 17 Pro"
             appearance: dark
             size: large
+          # A real install, no demo mode (Dec 17, 2026): setup with contacts allowed, then add, edit, remove, quit,
+          # background and reopen, in order on one install (JourneyTests).
+          - config: journeys
+            device: "iPhone 17 Pro"
+            appearance: light
+            size: large
+          # A real install that quits in the middle of setup and reopens (InterruptedSetupTests).
+          - config: interrupted-setup
+            device: "iPhone 17 Pro"
+            appearance: light
+            size: large
     steps:
       - uses: actions/checkout@v4
       - name: Select Xcode 26
@@ -83,22 +94,41 @@ jobs:
               xcrun simctl privacy "$UDID" revoke "$s" com.grahamdeno.helddear || echo "::warning::could not revoke $s"
             done
           fi
+          if [ "${{ matrix.config }}" = journeys ] || [ "${{ matrix.config }}" = interrupted-setup ]; then
+            # Made-up people with birthdays soon, so setup finds them (no demo mode in these two setups).
+            vcf="$RUNNER_TEMP/walk-contacts.vcf"; : > "$vcf"
+            for entry in "Wren Halloway:4" "Otto Brindle:12" "Juno Pelt:30" "Ivo Marsh:75"; do
+              name="${entry%%:*}"; days="${entry##*:}"; first="${name%% *}"; last="${name##* }"
+              bday=$(date -v+"${days}"d +1970-%m-%d)
+              printf 'BEGIN:VCARD\nVERSION:3.0\nN:%s;%s;;;\nFN:%s\nBDAY:%s\nEND:VCARD\n' "$last" "$first" "$name" "$bday" >> "$vcf"
+            done
+            xcrun simctl addmedia "$UDID" "$vcf" || echo "::warning::could not add contacts"
+            xcrun simctl privacy "$UDID" grant contacts com.grahamdeno.helddear || echo "::warning::could not grant contacts"
+          fi
           echo "udid=$UDID" >> "$GITHUB_OUTPUT"
       - name: Walk
         env:
           TEST_RUNNER_WALK_CONFIG: ${{ matrix.config }}
         run: |
           set -o pipefail
+          case "${{ matrix.config }}" in
+            tips|tips-dark) ONLY=TipTests ;;
+            denied) ONLY=WalkTests/testEverythingDenied ;;
+            free-no-ai) ONLY=WalkTests/testFreeWithoutAppleIntelligence ;;
+            journeys) ONLY=JourneyTests ;;
+            interrupted-setup) ONLY=InterruptedSetupTests ;;
+            *) ONLY=WalkTests/testWalkMainScreens ;;
+          esac
           xcodebuild test -project HeldDear.xcodeproj -scheme HeldDearWalk \
             -destination "id=${{ steps.sim.outputs.udid }}" \
             -resultBundlePath "walk-${{ matrix.config }}.xcresult" \
-            -only-testing:"HeldDearUITests/${{ startsWith(matrix.config, 'tips') && 'TipTests' || (matrix.config == 'denied' && 'WalkTests/testEverythingDenied' || (matrix.config == 'free-no-ai' && 'WalkTests/testFreeWithoutAppleIntelligence' || 'WalkTests/testWalkMainScreens')) }}" \
-            CODE_SIGNING_ALLOWED=NO 2>&1 | tee walk.log | grep -E "AUDIT|NOT REACHED|DENIED OK|CHECK|TRACE|SCREEN|WALK DONE|error:|Executed|Test Case|XCTAssert" || true
+            -only-testing:"HeldDearUITests/$ONLY" \
+            CODE_SIGNING_ALLOWED=NO 2>&1 | tee walk.log | grep -E "AUDIT|NOT REACHED|DENIED OK|CHECK|TRACE|SCREEN|JOURNEY|WALK DONE|error:|Executed|Test Case|XCTAssert" || true
       - name: Summary
         if: always()
         run: |
           echo "### ${{ matrix.config }}" >> "$GITHUB_STEP_SUMMARY"
-          grep -E "^(AUDIT|NOT REACHED|DENIED OK|CHECK|SCREEN|WALK DONE)" walk.log | sort -u | sed 's/^/    /' >> "$GITHUB_STEP_SUMMARY" || true
+          grep -E "^(AUDIT|NOT REACHED|DENIED OK|CHECK|SCREEN|JOURNEY|WALK DONE)" walk.log | sort -u | sed 's/^/    /' >> "$GITHUB_STEP_SUMMARY" || true
       - name: Push screenshots to a branch for review
         if: always()
         run: |

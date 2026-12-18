@@ -52,6 +52,8 @@ struct PersonView: View {
     @State private var alertToggle = 0
     @State private var messageFor: Moment?
     @State private var editingName = false
+    /// The app closed before "What is March 3 for Quinn?" was answered: ask once here (Dec 17, 2026).
+    @State private var askingFirstDate = false
     @ObservedObject private var purchases = Purchases.shared
 
     var body: some View {
@@ -105,7 +107,12 @@ struct PersonView: View {
             }
         }
         .sheet(isPresented: $editingAddress) { AddressEditor(person: person) }
+        .fullScreenCover(isPresented: $askingFirstDate) {
+            FirstDateAgain(person: person) { askingFirstDate = false }.environmentObject(model)
+        }
         .onAppear {
+            // Asked once: the flag clears as soon as the question shows, whatever the answer (Dec 17, 2026).
+            if model.firstDateUnanswered(person) { model.markFirstDate(person, unanswered: false); askingFirstDate = true }
             // From the six-week "What does Ana love?" alert.
             if model.openLovesFor == person.id { model.openLovesFor = nil; editingPortrait = true }
             // From the two-week or three-day alert: straight to the flow, which starts on who to ask.

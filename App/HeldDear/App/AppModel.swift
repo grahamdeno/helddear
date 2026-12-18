@@ -497,6 +497,59 @@ final class AppModel: ObservableObject {
         return person
     }
 
+    /// Add someone, step 1 (PR #168): the person typed is saved the moment Save is tapped, with the date as a birthday,
+    /// so closing the app on "What is March 3 for Quinn?" can't lose them. Returns nil, and saves nothing, when someone
+    /// from the same contact is already here. The screen and FirstDateTests both go through this.
+    func saveTypedPerson(name: String, fullName: String?, contactID: String?, month: Int, day: Int, year: Int?) -> Person? {
+        if let cid = contactID, allPeople().contains(where: { $0.contactID == cid }) { return nil }
+        let person = addPerson(name: name, fullName: fullName, contactID: contactID, firstDate: .birthday, month: month,
+                               day: day, year: year)
+        markFirstDate(person, unanswered: true)
+        return person
+    }
+
+    /// People saved on Save whose "What is March 3 for Quinn?" was never answered (the app closed first). Kept on this
+    /// iPhone only, as a list of ids, so the person's page can ask once more (Graham, Dec 17, 2026; Fable, PR #168).
+    private static let unansweredKey = "firstDateUnanswered"
+
+    func firstDateUnanswered(_ person: Person) -> Bool {
+        (defaults.stringArray(forKey: Self.unansweredKey) ?? []).contains(person.id.uuidString)
+    }
+
+    func markFirstDate(_ person: Person, unanswered: Bool) {
+        var ids = Set(defaults.stringArray(forKey: Self.unansweredKey) ?? [])
+        if unanswered { ids.insert(person.id.uuidString) } else { ids.remove(person.id.uuidString) }
+        defaults.set(Array(ids), forKey: Self.unansweredKey)
+    }
+
+    /// Add someone, step 2: the question answered. A birthday keeps what was saved; any other kind of day replaces the
+    /// birthday on the same month and day.
+    func finishTypedPerson(_ person: Person, as type: OccasionType, year: Int?, eventName: String? = nil) {
+        markFirstDate(person, unanswered: false)
+        guard type != .birthday else { return }
+        changeFirstDate(person, to: type, year: year, eventName: eventName)
+    }
+
+    /// Add someone, step 2 closed with X (Fable, PR #168): back to the name field to fix a typo, so the person saved a
+    /// moment ago goes again. Not remembered as removed, so the same contact can be added again straight away.
+    func discardTypedPerson(_ person: Person) {
+        markFirstDate(person, unanswered: false)
+        context.delete(person)
+        commit()
+    }
+
+    /// A person saved on Save with the typed date as a birthday, when the next question says the date is another kind of
+    /// day (lifecycle walk, Dec 17, 2026). Swaps that birthday for the right occasion on the same month and day. Use only
+    /// for a person just added this way: their birthday, and its moment, are deleted.
+    func changeFirstDate(_ person: Person, to type: OccasionType, year: Int?, eventName: String? = nil) {
+        guard type != .birthday, let birthday = person.birthday else { return }
+        let month = birthday.month, day = birthday.day
+        context.delete(birthday)
+        context.moc.processPendingChanges()   // The person's occasions drop the birthday before moments refresh.
+        let when = year ?? (type.kind == .once ? Calendar.current.component(.year, from: OccasionDates.nextDate(month: month, day: day, onOrAfter: Calendar.current.startOfDay(for: Date()))) : nil)
+        addOccasion(person, type: type, month: month, day: day, year: when, partnerName: type == .event ? eventName : nil)
+    }
+
     /// Adds a non-birthday occasion: an anniversary, a holiday, or a one-time life moment.
     func addOccasion(_ person: Person, type: OccasionType, month: Int, day: Int, year: Int?, partnerName: String? = nil,
                      partnerID: UUID? = nil) {
@@ -530,6 +583,7 @@ final class AppModel: ObservableObject {
     }
 
     func delete(_ person: Person) {
+        markFirstDate(person, unanswered: false)
         if let id = person.contactID {
             // Remembered so a re-sync never brings back someone the user removed.
             var removed = Set(defaults.stringArray(forKey: "removedContactIDs") ?? [])

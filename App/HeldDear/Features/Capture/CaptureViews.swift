@@ -5,6 +5,8 @@ import SwiftUI
 struct AddBirthdayView: View {
     @EnvironmentObject var model: AppModel
     @State private var text: String
+    /// A half-typed line kept across a quit (Graham, Dec 17, 2026), cleared after Save or close. On this iPhone only.
+    @AppStorage("draft.addSomeone") private var draft = ""
 
     init(initialText: String = "") {
         _text = State(initialValue: initialText)
@@ -22,6 +24,9 @@ struct AddBirthdayView: View {
     @State private var alreadyHere: (person: Person, parsed: ParsedBirthday)?
     /// A new person and the date typed for them, waiting on what the date is for.
     @State private var firstDate: (parsed: ParsedBirthday, contact: ContactInfo?)?
+    /// The person saved when Save was tapped, with the date as a birthday until the next question says otherwise.
+    /// Saved first so closing the app on "What is March 3 for Quinn?" can't lose them (lifecycle walk, Dec 17, 2026).
+    @State private var saved: Person?
     /// The person just added, waiting on who they are to the user (one tap, or Skip for now).
     @State private var whoFor: Person?
     @State private var askPhotosFor: Person?
@@ -85,8 +90,10 @@ struct AddBirthdayView: View {
                 missingFrom = missing
                 model.contactWithoutBirthday = nil
             }
+            if text.isEmpty && !draft.isEmpty { text = draft }
         }
-        .onChange(of: text) { _, _ in
+        .onChange(of: text) { _, new in
+            draft = new
             showHint = false
             choices = parsed.map { ContactsService.shared.contacts(matching: $0.name) } ?? []
         }
@@ -190,7 +197,22 @@ struct AddBirthdayView: View {
         let lower = text.lowercased()
         if lower.contains("birthday") { addFirst(.birthday, p, contact: contact) }
         else if lower.contains("anniversary") { addFirst(.anniversary, p, contact: contact) }
-        else { firstDate = (p, contact) }
+        else {
+            // Save the person now, with the date as a birthday, so nothing typed is lost if the app closes on the
+            // next question. Someone already here (same contact) is left as they are: there is nothing to lose.
+            // A second tap on Save while the first is held saves nothing more (Fable, PR #168).
+            draft = ""   // Saved: the line is no longer half-typed.
+            if saved == nil {
+                saved = model.saveTypedPerson(name: p.name, fullName: contact?.fullName, contactID: contact?.id ?? pickedID(p),
+                                              month: p.month, day: p.day, year: p.year ?? contact?.year)
+            }
+            firstDate = (p, contact)
+        }
+    }
+
+    /// A picked contact keeps its link even without Contacts permission (the picker gave its ID).
+    private func pickedID(_ p: ParsedBirthday) -> String? {
+        missingFrom.flatMap { m in p.name.lowercased() == m.name.lowercased() ? m.id : nil }
     }
 
     private func nameEvent(_ p: ParsedBirthday, contact: ContactInfo?) -> some View {
@@ -207,11 +229,19 @@ struct AddBirthdayView: View {
 
     private func addFirst(_ type: OccasionType, _ p: ParsedBirthday, contact: ContactInfo?, eventName: String? = nil) {
         namingEvent = false
-        // A picked contact keeps its link even without Contacts permission (the picker gave its ID).
-        let picked = missingFrom.flatMap { m in p.name.lowercased() == m.name.lowercased() ? m.id : nil }
-        let person = model.addPerson(name: p.name, fullName: contact?.fullName, contactID: contact?.id ?? picked, firstDate: type,
+        draft = ""   // Saved: the line is no longer half-typed.
+        let picked = pickedID(p)
+        let person: Person
+        if let already = saved {
+            // Saved on Save as a birthday: only the kind of day can change now.
+            model.finishTypedPerson(already, as: type, year: p.year, eventName: eventName)
+            person = already
+            saved = nil
+        } else {
+            person = model.addPerson(name: p.name, fullName: contact?.fullName, contactID: contact?.id ?? picked, firstDate: type,
                                      month: p.month, day: p.day, year: type == .birthday ? (p.year ?? contact?.year) : p.year,
                                      eventName: eventName)
+        }
         firstDate = nil
         if type == .birthday, let id = contact?.id ?? picked, ContactWriteBack.lacksBirthday(contactID: id) {
             writeBack = (person, id, p)
@@ -252,7 +282,12 @@ struct AddBirthdayView: View {
     private func whatFor(_ p: ParsedBirthday, contact: ContactInfo?) -> some View {
         let date = OccasionDates.longDate(OccasionDates.date(month: p.month, day: p.day, year: 2028))
         let types = OccasionOffer.firstDate
-        return FlowScreen(onClose: { firstDate = nil }) {
+        // X goes back to the name field to fix a typo, and the person saved a moment ago goes with it (Fable, PR #168).
+        // Only a closed app keeps them, with the date as a birthday.
+        return FlowScreen(onClose: {
+            if let person = saved { model.discardTypedPerson(person); saved = nil }
+            firstDate = nil
+        }) {
             Question(title: "What is \(date) for \(p.name)?", subtitle: "You can add more dates on \(p.name)'s page.")
             VStack(spacing: 0) {
                 ForEach(types, id: \.self) { t in
@@ -265,7 +300,51 @@ struct AddBirthdayView: View {
         }
     }
 
-    private func close() { model.route = nil }
+    private func close() { draft = ""; model.route = nil }
+}
+
+// MARK: B1b. Ask again (Graham, Dec 17, 2026)
+
+/// Shown once on a person's page when the app closed before "What is March 3 for Quinn?" was answered. The person was
+/// kept with the date as a birthday; the answer swaps it for the right kind of day. Wording approved Dec 17, 2026.
+struct FirstDateAgain: View {
+    @EnvironmentObject var model: AppModel
+    let person: Person
+    var onDone: () -> Void
+    @State private var namingEvent = false
+    @State private var eventName = ""
+
+    var body: some View {
+        let date = person.birthday.map { OccasionDates.longDate(OccasionDates.date(month: $0.month, day: $0.day, year: 2028)) } ?? ""
+        if namingEvent {
+            let trimmed = eventName.trimmingCharacters(in: .whitespacesAndNewlines)
+            FlowScreen(onClose: { namingEvent = false }) {
+                Question(title: "What's the day?", subtitle: "A name is enough, like Ballet recital.")
+                LineField(label: "What is it?", text: $eventName, placeholder: "Ballet recital")
+            } footer: {
+                PrimaryButton(title: "Next") { answer(.event, name: trimmed) }
+                    .disabled(trimmed.isEmpty)
+                    .opacity(trimmed.isEmpty ? 0.45 : 1)
+            }
+        } else {
+            FlowScreen(onClose: onDone) {
+                Question(title: "Is \(date) \(person.name)'s birthday?", subtitle: "You added it without saying what it was.")
+                VStack(spacing: 0) {
+                    ForEach(OccasionOffer.firstDate, id: \.self) { t in
+                        OptionRow(title: t == .event ? "Something else" : t.label,
+                                  caption: t == .event ? "A recital, a retirement, a new home" : nil) {
+                            if t == .event { eventName = ""; namingEvent = true } else { answer(t) }
+                        }
+                    }
+                }
+            }
+        }
+    }
+
+    private func answer(_ type: OccasionType, name: String? = nil) {
+        model.finishTypedPerson(person, as: type, year: person.birthday?.birthYear, eventName: name)
+        onDone()
+    }
 }
 
 // MARK: B2. Save an idea (typed or spoken)
@@ -276,6 +355,11 @@ struct AddWishView: View {
     @State private var text = ""
     @State private var chosen: Person?
     @State private var askWho = false
+    /// A half-typed idea kept across a quit (Graham, Dec 17, 2026), cleared after Save or close. On this iPhone only.
+    @AppStorage("draft.saveIdea") private var draft = ""
+    /// Whose idea the draft was: an idea typed on Ana's page doesn't reappear on Ben's.
+    @AppStorage("draft.saveIdea.for") private var draftFor = ""
+    private var draftKey: String { preselected?.id.uuidString ?? "anyone" }
 
     var body: some View {
         if askWho {
@@ -283,7 +367,7 @@ struct AddWishView: View {
                 save(to: person, text: WishParser.parse(text, names: [person.name]).text)
             } onClose: { askWho = false }
         } else {
-            FlowScreen(onClose: { model.route = nil }) {
+            FlowScreen(onClose: { clearDraft(); model.route = nil }) {
                 Question(title: preselected.map { "What would \($0.name) love?" } ?? "Save an idea",
                          subtitle: preselected == nil ? "Type it, like \"Ada: blue skates\"." : "One line is plenty.")
                 LineField(label: "The idea", text: $text, placeholder: preselected == nil ? "Ada: blue skates" : "Blue gardening gloves",
@@ -301,8 +385,12 @@ struct AddWishView: View {
                 PrimaryButton(title: "Save", action: submit)
                     .disabled(text.trimmingCharacters(in: .whitespaces).isEmpty)
             }
+            .onAppear { if text.isEmpty && draftFor == draftKey { text = draft } }
+            .onChange(of: text) { _, new in draft = new; draftFor = draftKey }
         }
     }
+
+    private func clearDraft() { draft = ""; draftFor = "" }
 
     private var matched: Person? {
         if let preselected { return preselected }
@@ -322,6 +410,7 @@ struct AddWishView: View {
 
     private func save(to person: Person, text: String) {
         model.addWish(to: person, text: text)
+        clearDraft()
         model.route = nil
     }
 }
