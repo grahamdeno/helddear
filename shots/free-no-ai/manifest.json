@@ -1,0 +1,44 @@
+[
+  {
+    "attachments" : [
+      {
+        "configurationName" : "Test Scheme Action",
+        "deviceId" : "3A3833F0-9ECC-41F1-AACC-C86662581AFB",
+        "deviceName" : "iPhone 17 Pro",
+        "exportedFileName" : "FC8BA79B-B670-4069-8F53-6308C314A896.png",
+        "isAssociatedWithFailure" : false,
+        "suggestedHumanReadableName" : "free-no-ai · Plan limit_0_8CE4EA5D-7111-44C5-B7A3-8D3F839C00BF.png",
+        "timestamp" : 1797560758.588
+      },
+      {
+        "configurationName" : "Test Scheme Action",
+        "deviceId" : "3A3833F0-9ECC-41F1-AACC-C86662581AFB",
+        "deviceName" : "iPhone 17 Pro",
+        "exportedFileName" : "7C13F75E-5420-4D74-96D5-262D9A7F3CE8.png",
+        "isAssociatedWithFailure" : false,
+        "suggestedHumanReadableName" : "free-no-ai · Elsie's gift_0_BB41FB96-99C3-40D8-B04C-EB4F36921871.png",
+        "timestamp" : 1797560745.629
+      },
+      {
+        "configurationName" : "Test Scheme Action",
+        "deviceId" : "3A3833F0-9ECC-41F1-AACC-C86662581AFB",
+        "deviceName" : "iPhone 17 Pro",
+        "exportedFileName" : "F617D1F1-CF52-40E3-B3F8-CA5958DCE52A.png",
+        "isAssociatedWithFailure" : false,
+        "suggestedHumanReadableName" : "free-no-ai · Elsie's page, plan not started_0_A8B03F12-E1FA-48B0-BF25-483286BFDA31.png",
+        "timestamp" : 1797560730.431
+      },
+      {
+        "configurationName" : "Test Scheme Action",
+        "deviceId" : "3A3833F0-9ECC-41F1-AACC-C86662581AFB",
+        "deviceName" : "iPhone 17 Pro",
+        "exportedFileName" : "87509C51-DCD9-4A59-AADD-7484593A92EF.png",
+        "isAssociatedWithFailure" : false,
+        "suggestedHumanReadableName" : "free-no-ai · Home, no Apple Intelligence_0_CCA5F8CD-E7BB-4B32-8648-288B9E2047FD.png",
+        "timestamp" : 1797560698.418
+      }
+    ],
+    "testIdentifier" : "WalkTests/testFreeWithoutAppleIntelligence()",
+    "testIdentifierURL" : "test://com.apple.xcode/HeldDear/HeldDearUITests/WalkTests/testFreeWithoutAppleIntelligence"
+  }
+]
