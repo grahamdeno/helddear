@@ -502,13 +502,30 @@ final class AppModel: ObservableObject {
     /// from the same contact is already here. The screen and FirstDateTests both go through this.
     func saveTypedPerson(name: String, fullName: String?, contactID: String?, month: Int, day: Int, year: Int?) -> Person? {
         if let cid = contactID, allPeople().contains(where: { $0.contactID == cid }) { return nil }
-        return addPerson(name: name, fullName: fullName, contactID: contactID, firstDate: .birthday, month: month, day: day,
-                         year: year)
+        let person = addPerson(name: name, fullName: fullName, contactID: contactID, firstDate: .birthday, month: month,
+                               day: day, year: year)
+        markFirstDate(person, unanswered: true)
+        return person
+    }
+
+    /// People saved on Save whose "What is March 3 for Quinn?" was never answered (the app closed first). Kept on this
+    /// iPhone only, as a list of ids, so the person's page can ask once more (Graham, Dec 17, 2026; Fable, PR #168).
+    private static let unansweredKey = "firstDateUnanswered"
+
+    func firstDateUnanswered(_ person: Person) -> Bool {
+        (defaults.stringArray(forKey: Self.unansweredKey) ?? []).contains(person.id.uuidString)
+    }
+
+    func markFirstDate(_ person: Person, unanswered: Bool) {
+        var ids = Set(defaults.stringArray(forKey: Self.unansweredKey) ?? [])
+        if unanswered { ids.insert(person.id.uuidString) } else { ids.remove(person.id.uuidString) }
+        defaults.set(Array(ids), forKey: Self.unansweredKey)
     }
 
     /// Add someone, step 2: the question answered. A birthday keeps what was saved; any other kind of day replaces the
     /// birthday on the same month and day.
     func finishTypedPerson(_ person: Person, as type: OccasionType, year: Int?, eventName: String? = nil) {
+        markFirstDate(person, unanswered: false)
         guard type != .birthday else { return }
         changeFirstDate(person, to: type, year: year, eventName: eventName)
     }
@@ -516,6 +533,7 @@ final class AppModel: ObservableObject {
     /// Add someone, step 2 closed with X (Fable, PR #168): back to the name field to fix a typo, so the person saved a
     /// moment ago goes again. Not remembered as removed, so the same contact can be added again straight away.
     func discardTypedPerson(_ person: Person) {
+        markFirstDate(person, unanswered: false)
         context.delete(person)
         commit()
     }
@@ -565,6 +583,7 @@ final class AppModel: ObservableObject {
     }
 
     func delete(_ person: Person) {
+        markFirstDate(person, unanswered: false)
         if let id = person.contactID {
             // Remembered so a re-sync never brings back someone the user removed.
             var removed = Set(defaults.stringArray(forKey: "removedContactIDs") ?? [])

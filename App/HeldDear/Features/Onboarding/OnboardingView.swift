@@ -6,6 +6,8 @@ struct OnboardingView: View {
     enum Step { case find, noneFound, denied, choose, getAhead, notify }
     @State private var step: Step = .find
     @State private var addFirstAfterSetup = false
+    /// Set while choosing people, so quitting there reopens on the same step (Graham, Dec 17, 2026).
+    @AppStorage("setup.choosing") private var choosing = false
 
     var body: some View {
         ZStack {
@@ -26,9 +28,14 @@ struct OnboardingView: View {
             }
         }
         .animation(Motion.animation(.easeOut(duration: 0.25)), value: step)
+        .onAppear {
+            // Quit while choosing people: back to the same step, as long as the imported people are still here.
+            if choosing && step == .find && model.allPeople().contains(where: { $0.birthday != nil }) { step = .choose }
+        }
     }
 
     private func go(_ next: Step) {
+        choosing = next == .choose
         withMotion(.easeOut(duration: 0.25)) { step = next }
     }
 
@@ -40,6 +47,7 @@ struct OnboardingView: View {
     }
 
     private func finish() {
+        choosing = false
         model.onboarded = true
         Task { await model.refresh() }
         if addFirstAfterSetup { model.route = .addBirthday("") }
@@ -130,6 +138,8 @@ struct ChooseInnerRingView: View {
     @EnvironmentObject var model: AppModel
     var onDone: () -> Void
     @State private var picked: Set<UUID> = []
+    /// Picks so far, kept across a quit until Done (Graham, Dec 17, 2026). Person ids, on this iPhone only.
+    @AppStorage("setup.picked") private var savedPicks = ""
     @State private var search = ""
     @State private var people: [(person: Person, due: Date)] = []
 
@@ -163,10 +173,12 @@ struct ChooseInnerRingView: View {
             PrimaryButton(title: picked.isEmpty ? "Skip for now" : "Done") {
                 for entry in people where picked.contains(entry.person.id) { entry.person.ring = .inner }
                 model.save()
+                savedPicks = ""
                 onDone()
             }
         }
         .onAppear(perform: load)
+        .onChange(of: picked) { _, now in savedPicks = now.map(\.uuidString).sorted().joined(separator: ",") }
     }
 
     private var filtered: [(person: Person, due: Date)] {
@@ -208,7 +220,8 @@ struct ChooseInnerRingView: View {
             return (p, OccasionDates.nextDate(month: b.month, day: b.day, onOrAfter: now))
         }
         .sorted { $0.due < $1.due }
-        picked = Set(people.filter { $0.person.ring == .inner }.map(\.person.id))
+        let kept = Set(savedPicks.split(separator: ",").compactMap { UUID(uuidString: String($0)) })
+        picked = Set(people.filter { $0.person.ring == .inner || kept.contains($0.person.id) }.map(\.person.id))
     }
 }
 

@@ -71,4 +71,28 @@ final class FirstDateTests: XCTestCase {
         XCTAssertEqual(model.allPeople().count, 1)
         XCTAssertEqual(model.allPeople().first?.birthday?.month, 3, "The person already here keeps their date")
     }
+
+    /// Ask again (Dec 17, 2026): saved on Save, the question is marked unanswered; any answer, X, or removing the
+    /// person clears it.
+    func testTheUnansweredQuestionIsSetAndCleared() throws {
+        let model = AppModel(inMemory: true)
+        let quinn = try XCTUnwrap(saveQuinn(model))
+        XCTAssertTrue(model.firstDateUnanswered(quinn), "Unanswered until the kind of day is chosen")
+        model.finishTypedPerson(quinn, as: .birthday, year: nil)
+        XCTAssertFalse(model.firstDateUnanswered(quinn), "Answering Birthday clears it")
+
+        let ana = try XCTUnwrap(model.saveTypedPerson(name: "Ana", fullName: nil, contactID: nil, month: 5, day: 2, year: nil))
+        XCTAssertTrue(model.firstDateUnanswered(ana))
+        model.finishTypedPerson(ana, as: .wedding, year: 2027)
+        XCTAssertFalse(model.firstDateUnanswered(ana), "Any other kind clears it too")
+
+        let typo = try XCTUnwrap(model.saveTypedPerson(name: "Qiunn", fullName: nil, contactID: nil, month: 3, day: 3, year: nil))
+        model.discardTypedPerson(typo)
+        XCTAssertFalse(model.firstDateUnanswered(typo), "X clears it")
+
+        let ben = try XCTUnwrap(model.saveTypedPerson(name: "Ben", fullName: nil, contactID: nil, month: 1, day: 9, year: nil))
+        model.delete(ben)
+        XCTAssertFalse(model.firstDateUnanswered(ben), "Removing the person clears it")
+    }
 }
+

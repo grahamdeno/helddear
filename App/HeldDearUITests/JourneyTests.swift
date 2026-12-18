@@ -138,15 +138,25 @@ final class JourneyTests: JourneyBase {
         type("Quinn, March 3", step: "03 Add someone")
         shot("03 Name and date typed")
         tap("Save", step: "03 Add someone")
-        shot("03 After save")
-        for label in ["Not now", "Skip", "Done"] where find(label, timeout: 1) != nil {
-            shot("03 Follow-up: \(label)")
-            tap(label, step: "03 Follow-up")
-        }
-        shot("03 Back after adding")
+        // PR #168: quit on the question, before the kind of day is chosen. Quinn must survive.
+        XCTAssertNotNil(find("What is March 3 for Quinn", contains: true, timeout: 4), "The kind-of-day question shows")
+        shot("03 On the question, about to quit")
         relaunch("03")
         shot("03 Reopened")
-        _ = everyoneShows("Quinn", step: "03 Quinn after reopening")
+        XCTAssertTrue(everyoneShows("Quinn", step: "03 Quinn after quitting on the question"),
+                      "Quinn is saved when Save is tapped, so quitting on the question keeps Quinn")
+        // Ask again, once, on Quinn's page (approved wording, Dec 17, 2026).
+        tap("Everyone", step: "03 Ask again")
+        tap("Quinn", step: "03 Ask again", contains: true)
+        XCTAssertNotNil(find("Is March 3 Quinn's birthday?", contains: true, timeout: 4), "The question is asked again once")
+        shot("03 Asked again on Quinn's page")
+        tap("Birthday", step: "03 Ask again")
+        XCTAssertNil(find("Is March 3 Quinn's birthday?", contains: true, timeout: 2), "Answered: the question is gone")
+        goHome()
+        tap("Everyone", step: "03 Ask again, second visit")
+        tap("Quinn", step: "03 Ask again, second visit", contains: true)
+        XCTAssertNil(find("Is March 3 Quinn's birthday?", contains: true, timeout: 2), "Not asked a second time")
+        goHome()
     }
 
     func test04_HalfTypedIdeaThenQuit() {
@@ -158,15 +168,23 @@ final class JourneyTests: JourneyBase {
         shot("04 Half typed")
         relaunch("04")
         shot("04 Reopened after quitting mid-idea")
-        note("04", find("blue gardening", contains: true, timeout: 2) == nil ? "draft not kept" : "draft kept")
         tap("Add", step: "04 Idea again")
         tap("An idea", step: "04 Idea again")
         shot("04 Idea screen after reopening")
-        type("Wren: blue gardening gloves", step: "04 Idea again")
+        let field = app.textFields.firstMatch
+        let kept = (field.value as? String ?? "").contains("blue gardening gl")
+        note("04", kept ? "draft kept" : "draft not kept")
+        XCTAssertTrue(kept, "The half-typed idea is kept across a quit")
+        type("oves", step: "04 Idea again")
         tap("Save", step: "04 Idea again")
         shot("04 After saving the idea")
         for label in ["Done", "OK", "Not now"] where find(label, timeout: 1) != nil { tap(label, step: "04 Follow-up") }
         shot("04 Back after saving")
+        tap("Add", step: "04 Idea cleared")
+        tap("An idea", step: "04 Idea cleared")
+        XCTAssertEqual((app.textFields.firstMatch.value as? String ?? "").contains("gardening"), false,
+                       "After Save the draft is cleared")
+        shot("04 Idea screen after saving")
     }
 
     func test05_PlanThenBackgroundThenQuit() {
@@ -240,11 +258,12 @@ final class InterruptedSetupTests: JourneyBase {
         shot("Setup, one picked, about to quit")
         relaunch("Quit while choosing")
         shot("Reopened after quitting mid-setup")
-        note("Quit while choosing", find("Allow contacts", timeout: 2) != nil ? "setup starts over" : "setup resumed or skipped")
-        tap("Allow contacts", step: "Setup again")
-        allowSystemAlert("Setup again")
-        shot("Setup again, choosing people (duplicates?)")
-        tap("Skip for now", step: "Setup again")
+        // Dec 17, 2026: setup resumes on choosing people, with the earlier pick still checked.
+        XCTAssertNil(find("Allow contacts", timeout: 2), "Setup does not start over")
+        XCTAssertNotNil(find("1 picked", contains: true, timeout: 3), "Wren is still picked")
+        note("Quit while choosing", find("1 picked", contains: true, timeout: 1) != nil ? "setup resumed with the pick" : "setup did not resume")
+        tap("Done", step: "Setup again")
+        tap("Later", step: "Get ahead")
         tap("Not now", step: "Alerts")
         shot("Alerts declined note")
         tap("OK", step: "Alerts")

@@ -339,13 +339,18 @@ budgets, group gifts from several givers.
 - **Bug (approved Dec 17, 2026; PR #168): a person typed in "Add someone" is lost if the app closes before the kind
   of day is chosen.** Now: type "Quinn, March 3", Save, then close the app on "What is March 3 for Quinn?"; on reopen
   Quinn is gone. Expected: Quinn is saved when Save is tapped, and closing the app at any later step keeps Quinn with
-  March 3. Done when: FirstDateTests pass and the walk's quit-and-reopen step (JourneyTests, branch walk/journeys)
-  shows Quinn in Everyone. Found by the lifecycle walk, ux-walk run 50192013072.
-- **1.1, from the lifecycle walk (Dec 17, 2026):** keep a half-typed line in the add-someone and save-an-idea fields
-  across a quit.
-- **1.1, from Fable's review of PR #168 (Dec 17, 2026):** if the app closes on "What is March 3 for Quinn?", Quinn
-  keeps March 3 as a birthday, and a birthday can't be removed. Option: remember the unanswered question and show it
-  once on Quinn's page.
+  March 3. Graham asked for all six parts before the App Store release (Dec 17, 2026), from Fable's review and the
+  lifecycle walk (ux-walk run 50192013072):
+  1. The X on the question goes back to the name field and removes the just-saved person, so a typo can be fixed.
+  2. Ask again: if the app closed first, the person's page asks once "Is March 3 Quinn's birthday?" ("You added it
+     without saying what it was."; Birthday first, then the other kinds); the answer swaps the birthday for the right
+     day. Wording approved Dec 17, 2026.
+  3. One model path (`saveTypedPerson`, `finishTypedPerson`, `discardTypedPerson`) for the screen and the tests, and
+     the journey tests on `main` with the quit-on-the-question step asserting Quinn is in Everyone.
+  4. A double tap on Save saves one person.
+  5. The add-someone and save-an-idea fields keep a half-typed line across a quit, cleared after Save or close.
+  6. Quitting while choosing people in setup reopens on that step with earlier picks still checked.
+  Done when: FirstDateTests pass, and the journeys and interrupted-setup walks pass their assertions.
 - **1.1, from Fable's pass of PR #158 (Nov 27, 2026):** hide "+ Add to Birthday" on a day with no parts, so "Plan
   [name]'s birthday" is the only start (PersonPlanSection.swift). Make the walk's Person step wait for the screen to
   settle before the picture (the current one shows the People bar mid-transition).
