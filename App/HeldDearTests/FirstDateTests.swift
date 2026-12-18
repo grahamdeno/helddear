@@ -118,4 +118,55 @@ final class FirstDateTests: XCTestCase {
         XCTAssertFalse(gate.pass(), "A second tap while it runs saves nothing")
         XCTAssertFalse(gate.pass())
     }
+
+    /// Fable, PR #170: a greeting already sent survives a change to anniversary, on the same moment.
+    func testAGreetingAlreadySentSurvivesTheChange() throws {
+        let model = AppModel(inMemory: true)
+        let quinn = try XCTUnwrap(saveQuinn(model))
+        let moment = try XCTUnwrap(model.nextMoment(for: quinn))
+        model.completeGreeting(moment, kind: .message, how: .user)
+        XCTAssertTrue(moment.greetingSent)
+        model.finishTypedPerson(quinn, as: .anniversary, year: 2010)
+        let day = try XCTUnwrap(quinn.occasions.first)
+        XCTAssertEqual(day.type, .anniversary)
+        let same = try XCTUnwrap(day.moments.first { $0.id == moment.id }, "The same moment is kept")
+        XCTAssertTrue(same.greetingSent, "The greeting already sent is still recorded")
+    }
+
+    /// Fable, PR #170: a year already recorded for that day takes the new kind.
+    func testARecordedYearTakesTheNewKind() throws {
+        let model = AppModel(inMemory: true)
+        let quinn = try XCTUnwrap(saveQuinn(model))
+        let moment = try XCTUnwrap(model.nextMoment(for: quinn))
+        model.record(moment, line: "Dinner out")
+        XCTAssertEqual(quinn.ledger.first?.occasionTypeRaw, OccasionType.birthday.rawValue)
+        model.finishTypedPerson(quinn, as: .anniversary, year: 2010)
+        XCTAssertEqual(quinn.ledger.count, 1)
+        XCTAssertEqual(quinn.ledger.first?.occasionTypeRaw, OccasionType.anniversary.rawValue)
+    }
+
+    /// Fable, PR #170: an in-place change to "something else" keeps its name.
+    func testAnInPlaceChangeToSomethingElseKeepsItsName() throws {
+        let model = AppModel(inMemory: true)
+        let quinn = try XCTUnwrap(saveQuinn(model))
+        let moment = try XCTUnwrap(model.nextMoment(for: quinn))
+        _ = model.addPart(to: moment, kind: .gift, label: nil)
+        model.finishTypedPerson(quinn, as: .event, year: nil, eventName: "Ballet recital")
+        XCTAssertEqual(quinn.occasions.count, 1)
+        XCTAssertEqual(quinn.occasions.first?.type, .event)
+        XCTAssertEqual(quinn.occasions.first?.partnerName, "Ballet recital")
+    }
+
+    /// Fable, PR #170: a one-time day given a past year (a birth year) uses its coming year, so it's still ahead.
+    func testAOneTimeDayWithAPastYearIsStillAhead() throws {
+        let model = AppModel(inMemory: true)
+        let quinn = try XCTUnwrap(saveQuinn(model, year: 1990))
+        model.finishTypedPerson(quinn, as: .graduation, year: 1990)
+        let day = try XCTUnwrap(quinn.occasions.first)
+        XCTAssertEqual(day.type, .graduation)
+        XCTAssertGreaterThanOrEqual(day.birthYear ?? 0, Calendar.current.component(.year, from: Date()))
+        let today = Calendar.current.startOfDay(for: Date())
+        let upcoming = day.moments.filter { $0.dueDate >= today }
+        XCTAssertEqual(upcoming.count, 1, "One moment ahead, not one in 1990")
+    }
 }

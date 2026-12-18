@@ -122,6 +122,9 @@ struct AddBirthdayView: View {
     }
 
     private func save() {
+        // Fable, PR #170: after a typed "birthday" or "anniversary" save, a second tap does nothing; the follow-up
+        // questions still show.
+        guard saveGate.isOpen else { return }
         guard let p = parsed else { showHint = true; return }
         if let existing = model.allPeople().first(where: { NameCleanup.isSamePerson(p.name, name: $0.name, fullName: $0.fullName) }) {
             if let b = existing.birthday, !text.lowercased().contains("anniversary") {
