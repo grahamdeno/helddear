@@ -497,6 +497,29 @@ final class AppModel: ObservableObject {
         return person
     }
 
+    /// Add someone, step 1 (PR #168): the person typed is saved the moment Save is tapped, with the date as a birthday,
+    /// so closing the app on "What is March 3 for Quinn?" can't lose them. Returns nil, and saves nothing, when someone
+    /// from the same contact is already here. The screen and FirstDateTests both go through this.
+    func saveTypedPerson(name: String, fullName: String?, contactID: String?, month: Int, day: Int, year: Int?) -> Person? {
+        if let cid = contactID, allPeople().contains(where: { $0.contactID == cid }) { return nil }
+        return addPerson(name: name, fullName: fullName, contactID: contactID, firstDate: .birthday, month: month, day: day,
+                         year: year)
+    }
+
+    /// Add someone, step 2: the question answered. A birthday keeps what was saved; any other kind of day replaces the
+    /// birthday on the same month and day.
+    func finishTypedPerson(_ person: Person, as type: OccasionType, year: Int?, eventName: String? = nil) {
+        guard type != .birthday else { return }
+        changeFirstDate(person, to: type, year: year, eventName: eventName)
+    }
+
+    /// Add someone, step 2 closed with X (Fable, PR #168): back to the name field to fix a typo, so the person saved a
+    /// moment ago goes again. Not remembered as removed, so the same contact can be added again straight away.
+    func discardTypedPerson(_ person: Person) {
+        context.delete(person)
+        commit()
+    }
+
     /// A person saved on Save with the typed date as a birthday, when the next question says the date is another kind of
     /// day (lifecycle walk, Dec 17, 2026). Swaps that birthday for the right occasion on the same month and day. Use only
     /// for a person just added this way: their birthday, and its moment, are deleted.

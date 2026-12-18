@@ -196,11 +196,10 @@ struct AddBirthdayView: View {
         else {
             // Save the person now, with the date as a birthday, so nothing typed is lost if the app closes on the
             // next question. Someone already here (same contact) is left as they are: there is nothing to lose.
-            let id = contact?.id ?? pickedID(p)
-            let alreadyHere = id.map { cid in model.allPeople().contains { $0.contactID == cid } } ?? false
-            if !alreadyHere {
-                saved = model.addPerson(name: p.name, fullName: contact?.fullName, contactID: id, firstDate: .birthday,
-                                        month: p.month, day: p.day, year: p.year ?? contact?.year)
+            // A second tap on Save while the first is held saves nothing more (Fable, PR #168).
+            if saved == nil {
+                saved = model.saveTypedPerson(name: p.name, fullName: contact?.fullName, contactID: contact?.id ?? pickedID(p),
+                                              month: p.month, day: p.day, year: p.year ?? contact?.year)
             }
             firstDate = (p, contact)
         }
@@ -229,7 +228,7 @@ struct AddBirthdayView: View {
         let person: Person
         if let already = saved {
             // Saved on Save as a birthday: only the kind of day can change now.
-            model.changeFirstDate(already, to: type, year: p.year, eventName: eventName)
+            model.finishTypedPerson(already, as: type, year: p.year, eventName: eventName)
             person = already
             saved = nil
         } else {
@@ -277,8 +276,12 @@ struct AddBirthdayView: View {
     private func whatFor(_ p: ParsedBirthday, contact: ContactInfo?) -> some View {
         let date = OccasionDates.longDate(OccasionDates.date(month: p.month, day: p.day, year: 2028))
         let types = OccasionOffer.firstDate
-        // Closing here keeps the person, already saved with the date as a birthday.
-        return FlowScreen(onClose: { if saved != nil { close() } else { firstDate = nil } }) {
+        // X goes back to the name field to fix a typo, and the person saved a moment ago goes with it (Fable, PR #168).
+        // Only a closed app keeps them, with the date as a birthday.
+        return FlowScreen(onClose: {
+            if let person = saved { model.discardTypedPerson(person); saved = nil }
+            firstDate = nil
+        }) {
             Question(title: "What is \(date) for \(p.name)?", subtitle: "You can add more dates on \(p.name)'s page.")
             VStack(spacing: 0) {
                 ForEach(types, id: \.self) { t in

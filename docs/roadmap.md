@@ -343,6 +343,9 @@ budgets, group gifts from several givers.
   shows Quinn in Everyone. Found by the lifecycle walk, ux-walk run 50192013072.
 - **1.1, from the lifecycle walk (Dec 17, 2026):** keep a half-typed line in the add-someone and save-an-idea fields
   across a quit.
+- **1.1, from Fable's review of PR #168 (Dec 17, 2026):** if the app closes on "What is March 3 for Quinn?", Quinn
+  keeps March 3 as a birthday, and a birthday can't be removed. Option: remember the unanswered question and show it
+  once on Quinn's page.
 - **1.1, from Fable's pass of PR #158 (Nov 27, 2026):** hide "+ Add to Birthday" on a day with no parts, so "Plan
   [name]'s birthday" is the only start (PersonPlanSection.swift). Make the walk's Person step wait for the screen to
   settle before the picture (the current one shows the People bar mid-transition).
