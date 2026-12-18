@@ -1,4 +1,5 @@
 import SwiftUI
+import UIKit
 
 /// The system back button on every pushed page (design system v4, approved Dec 17, 2026; replaces the hand-drawn
 /// back link of Nov 20). The button names the page you came from ("‹ Home", "‹ Everyone", "‹ Anna"), because each
@@ -14,10 +15,34 @@ struct PageTitle: ViewModifier {
             .toolbarBackground(Brand.page, for: .navigationBar)
             .toolbarBackground(.visible, for: .navigationBar)
             .toolbar {
-                // An empty title view, so the bar shows the back button alone.
-                ToolbarItem(placement: .principal) { Color.clear.frame(width: 1, height: 1).accessibilityHidden(true) }
+                // An empty title view with no glass behind it, so the bar shows the back button alone.
+                ToolbarItem(placement: .principal) { Text(verbatim: "").accessibilityHidden(true) }
+                    .sharedBackgroundVisibility(.hidden)
             }
+            .background(BackButtonWords().frame(width: 0, height: 0).accessibilityHidden(true))
     }
+}
+
+/// iOS 26 draws the back button as a bare chevron. This asks for the full button, so the next page's back button
+/// says this page's name ("‹ Home") and VoiceOver reads it.
+private struct BackButtonWords: UIViewControllerRepresentable {
+    final class Controller: UIViewController {
+        override func didMove(toParent parent: UIViewController?) {
+            super.didMove(toParent: parent)
+            apply()
+        }
+        override func viewWillAppear(_ animated: Bool) {
+            super.viewWillAppear(animated)
+            apply()
+        }
+        private func apply() {
+            var vc: UIViewController? = parent
+            while let current = vc, current.parent != nil, !(current.parent is UINavigationController) { vc = current.parent }
+            vc?.navigationItem.backButtonDisplayMode = .default
+        }
+    }
+    func makeUIViewController(context: Context) -> Controller { Controller() }
+    func updateUIViewController(_ controller: Controller, context: Context) {}
 }
 
 extension View {
