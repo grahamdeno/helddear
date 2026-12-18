@@ -58,9 +58,9 @@ struct TipLine: View {
             .padding(.horizontal, Brand.space4).padding(.vertical, Brand.space3)
             // Its own look (Graham, Nov 28, 2026): a lighter fill than the page and a thin oxblood edge, so a tip
             // reads as a tip on any screen. The edge is a mark, not something to tap.
-            .background(Brand.raised, in: RoundedRectangle(cornerRadius: Brand.radiusMd, style: .continuous))
+            .background(Brand.raised, in: RoundedRectangle(cornerRadius: Brand.radius, style: .continuous))
             .overlay(alignment: .leading) {
-                UnevenRoundedRectangle(topLeadingRadius: Brand.radiusMd, bottomLeadingRadius: Brand.radiusMd,
+                UnevenRoundedRectangle(topLeadingRadius: Brand.radius, bottomLeadingRadius: Brand.radius,
                                        style: .continuous)
                     .fill(Brand.action).frame(width: 3).accessibilityHidden(true)
             }
@@ -179,9 +179,9 @@ struct TipPicture: View {
             }
             Image(systemName: "chevron.right").font(.caption).foregroundStyle(Brand.line)
             VStack(spacing: 4) {
-                RoundedRectangle(cornerRadius: 10, style: .continuous)
+                RoundedRectangle(cornerRadius: Brand.radius, style: .continuous)
                     .fill(step >= 3 ? Brand.page : Brand.line.opacity(0.4))
-                    .overlay(RoundedRectangle(cornerRadius: 10, style: .continuous).strokeBorder(step >= 3 ? Brand.action : Brand.line))
+                    .overlay(RoundedRectangle(cornerRadius: Brand.radius, style: .continuous).strokeBorder(step >= 3 ? Brand.action : Brand.line))
                     .overlay(Text("Ada · 3 days").font(.system(size: 8, weight: .semibold)).foregroundStyle(Brand.ink)
                         .opacity(step >= 3 ? 1 : 0))
                     .frame(width: 64, height: 44)

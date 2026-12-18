@@ -1,45 +1,58 @@
 import SwiftUI
 import UIKit
 
-/// The back link on a page pushed from Home: "‹ Home", "‹ People", "‹ Christmas", "‹ Anna". It names where you came
-/// from, so the way back is always in words (version B, approved Nov 20, 2026).
-struct BackLink: ViewModifier {
+/// The system back button on every pushed page (design system v4, approved Dec 17, 2026; replaces the hand-drawn
+/// back link of Nov 20). The button names the page you came from ("‹ Home", "‹ Everyone", "‹ Anna"), because each
+/// page carries its own title for the button on the next page to use. The title itself isn't drawn in the bar: every
+/// page already shows its name large. The swipe from the left edge works as the system's own.
+struct PageTitle: ViewModifier {
     let title: String
-    @Environment(\.dismiss) private var dismiss
 
     func body(content: Content) -> some View {
-        // A plain bar in the page colour, with the back link as words, not a glass button (approved Nov 20, 2026).
         content
-            .navigationBarBackButtonHidden(true)
-            .background(BackLink.swipeBack)
+            .navigationTitle(title)
+            .navigationBarTitleDisplayMode(.inline)
             .toolbarBackground(Brand.page, for: .navigationBar)
             .toolbarBackground(.visible, for: .navigationBar)
             .toolbar {
-                ToolbarItem(placement: .topBarLeading) {
-                    Button { dismiss() } label: {
-                        HStack(spacing: 4) {
-                            Image(systemName: "chevron.left").font(.body.weight(.semibold))
-                            Text(title).lineLimit(1)
-                        }
-                        .foregroundStyle(Brand.action)
-                        // The bar gives a leading item little width; keep the words whole (feedback on build 1019).
-                        .fixedSize()
-                        .frame(minHeight: 44)
-                    }
-                    .buttonStyle(.plain)
-                    .accessibilityLabel("Back to \(title)")
-                }
-                .sharedBackgroundVisibility(.hidden)
+                // An empty title view with no glass behind it, so the bar shows the back button alone.
+                ToolbarItem(placement: .principal) { Text(verbatim: "").accessibilityHidden(true) }
+                    .sharedBackgroundVisibility(.hidden)
             }
+            .background(BackButtonWords().frame(width: 0, height: 0).accessibilityHidden(true))
+            .background(PageTitle.swipeBack)
     }
 }
 
-extension View {
-    func backLink(_ title: String) -> some View { modifier(BackLink(title: title)) }
+/// iOS 26 draws the back button as a bare chevron. This asks for the full button, so the next page's back button
+/// says this page's name ("‹ Home") and VoiceOver reads it.
+private struct BackButtonWords: UIViewControllerRepresentable {
+    final class Controller: UIViewController {
+        override func didMove(toParent parent: UIViewController?) {
+            super.didMove(toParent: parent)
+            apply()
+        }
+        override func viewWillAppear(_ animated: Bool) {
+            super.viewWillAppear(animated)
+            apply()
+        }
+        private func apply() {
+            var vc: UIViewController? = parent
+            while let current = vc, current.parent != nil, !(current.parent is UINavigationController) { vc = current.parent }
+            vc?.navigationItem.backButtonDisplayMode = .default
+        }
+    }
+    func makeUIViewController(context: Context) -> Controller { Controller() }
+    func updateUIViewController(_ controller: Controller, context: Context) {}
 }
 
-/// Hiding the system back button also turns off swiping from the left edge to go back. This turns the swipe back on,
-/// only in the navigation stack of a page that shows a back link (Fable N3, Nov 21, 2026). It used to be changed for
+extension View {
+    /// The name this page gives the back button on the page pushed after it.
+    func pageTitle(_ title: String) -> some View { modifier(PageTitle(title: title)) }
+}
+
+/// A page that hides the bar (a person's page, over the photo) also loses swiping from the left edge to go back. This turns the swipe back on,
+/// only in the navigation stack of a pushed page (Fable N3, Nov 21, 2026). It used to be changed for
 /// every navigation controller in the app, flows and sheets included.
 private final class SwipeBackDelegate: NSObject, UIGestureRecognizerDelegate {
     static let shared = SwipeBackDelegate()
@@ -65,6 +78,6 @@ private struct SwipeBackEnabler: UIViewControllerRepresentable {
     func updateUIViewController(_ controller: Controller, context: Context) {}
 }
 
-extension BackLink {
+extension PageTitle {
     static var swipeBack: some View { SwipeBackEnabler().frame(width: 0, height: 0).accessibilityHidden(true) }
 }

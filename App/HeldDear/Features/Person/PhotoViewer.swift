@@ -73,7 +73,7 @@ struct PhotoViewer: View {
                     Text(saved ? "On \(DisplayName.plain(person.name))'s card" : "Use on \(DisplayName.plain(person.name))'s card")
                         .font(.body.weight(.semibold)).foregroundStyle(.black)
                         .frame(maxWidth: .infinity, minHeight: 54)
-                        .background(Color.white, in: RoundedRectangle(cornerRadius: 6, style: .continuous))
+                        .background(Color.white, in: RoundedRectangle(cornerRadius: Brand.radiusArt, style: .continuous))
                 }
                 .disabled(saved || image == nil)
                 Button {

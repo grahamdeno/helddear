@@ -88,7 +88,7 @@ struct ShareDayFlow: View {
                 TextField("Add a line (optional)", text: $note, axis: .vertical)
                     .lineLimit(1...2)
                     .returnEnds($note)
-                    .font(Brand.serif(17, italic: true))
+                    .font(Brand.serif(.inline, italic: true))
                     .padding(.vertical, Brand.space3)
                     .overlay(alignment: .bottom) { Rectangle().fill(Brand.line).frame(height: 1) }
                 TextField("Signed (optional)", text: $signature)
@@ -196,7 +196,7 @@ struct ShareDayFlow: View {
             }
         }
         .aspectRatio(390 / height, contentMode: .fit)
-        .clipShape(RoundedRectangle(cornerRadius: 12, style: .continuous))
+        .clipShape(RoundedRectangle(cornerRadius: Brand.radius, style: .continuous))
         .accessibilityElement()
         .accessibilityLabel("Preview: \(name), \(content.subline), \(ShareCardLayout.dotLabel(moment.dueDate))")
     }

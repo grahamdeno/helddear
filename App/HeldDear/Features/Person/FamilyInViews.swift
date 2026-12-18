@@ -43,7 +43,7 @@ struct FamilyInSuggestion: View {
         Button { onOpen(followUp) } label: {
             Text("Choose who to ask").textStyle(.bodyStrong, color: Brand.onAction)
                 .padding(.horizontal, Brand.space4).frame(minHeight: 44)
-                .background(Brand.action, in: RoundedRectangle(cornerRadius: Brand.radiusMd, style: .continuous))
+                .background(Brand.action, in: RoundedRectangle(cornerRadius: Brand.radius, style: .continuous))
         }
         .buttonStyle(PressStyle())
         TextLink(title: followUp ? "No thanks" : "Not this year") {

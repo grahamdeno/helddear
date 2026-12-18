@@ -9,7 +9,7 @@ struct Tag: View {
         Text(text).font(TypeStyle.caption.font)
             .foregroundStyle(Brand.ink)
             .padding(.vertical, 5).padding(.horizontal, 10)
-            .background(Brand.card, in: RoundedRectangle(cornerRadius: 4, style: .continuous))
+            .background(Brand.card, in: RoundedRectangle(cornerRadius: Brand.radius, style: .continuous))
     }
 }
 

@@ -87,7 +87,7 @@ struct UndoBanner: View {
                     .font(.callout.weight(.semibold)).foregroundStyle(Brand.page).frame(minHeight: 44)
             }
             .padding(.horizontal, Brand.space4)
-            .background(Brand.ink, in: RoundedRectangle(cornerRadius: 12, style: .continuous))
+            .background(Brand.ink, in: RoundedRectangle(cornerRadius: Brand.radius, style: .continuous))
             .padding(.horizontal, Brand.space4)
             .padding(.bottom, Brand.space2)
             .transition(Motion.slide(.bottom))

@@ -82,7 +82,7 @@ struct MakeCardFlow: View {
                 Text(originals.isEmpty ? "Choose photos" : "Change photos (\(originals.count))")
                     .font(.body.weight(.semibold)).foregroundStyle(Brand.ink)
                     .frame(maxWidth: .infinity, minHeight: 52)
-                    .overlay { RoundedRectangle(cornerRadius: Brand.radiusSm).strokeBorder(Brand.inkMuted, lineWidth: 1) }
+                    .overlay { RoundedRectangle(cornerRadius: Brand.radius).strokeBorder(Brand.inkMuted, lineWidth: 1) }
             }
             if loading { ProgressView().tint(Brand.action) }
             if !originals.isEmpty {
@@ -90,7 +90,7 @@ struct MakeCardFlow: View {
                     HStack(spacing: 8) {
                         ForEach(Array(originals.enumerated()), id: \.offset) { _, img in
                             Image(uiImage: img).resizable().scaledToFill().frame(width: 72, height: 72)
-                                .clipShape(RoundedRectangle(cornerRadius: 8, style: .continuous))
+                                .clipShape(RoundedRectangle(cornerRadius: Brand.radiusArt, style: .continuous))
                         }
                     }
                 }
@@ -214,7 +214,7 @@ struct MakeCardFlow: View {
             }
         }
         .aspectRatio(390 / height, contentMode: .fit)
-        .clipShape(RoundedRectangle(cornerRadius: 12, style: .continuous))
+        .clipShape(RoundedRectangle(cornerRadius: Brand.radius, style: .continuous))
         .accessibilityElement()
         .accessibilityLabel("Preview: \(card.heading). \(card.line) \(card.signature)")
     }

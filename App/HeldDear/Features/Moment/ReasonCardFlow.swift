@@ -98,10 +98,10 @@ struct ReasonCardFlow: View {
                         Image(uiImage: c.image).resizable().scaledToFill()
                             .frame(height: 150).frame(maxWidth: .infinity).clipped()
                             .overlay {
-                                RoundedRectangle(cornerRadius: Brand.radiusSm)
+                                RoundedRectangle(cornerRadius: Brand.radiusArt)
                                     .strokeBorder(selected == c.id ? Brand.action : .clear, lineWidth: 3)
                             }
-                            .clipShape(RoundedRectangle(cornerRadius: Brand.radiusSm))
+                            .clipShape(RoundedRectangle(cornerRadius: Brand.radiusArt))
                     }
                     .buttonStyle(.plain)
                     .accessibilityLabel(c.label)
@@ -121,7 +121,7 @@ struct ReasonCardFlow: View {
                     CardView(design: d, content: content)
                         .scaleEffect(0.58)
                         .frame(width: CardView.size.width * 0.58, height: CardView.size.height * 0.58)
-                        .clipShape(RoundedRectangle(cornerRadius: Brand.radiusSm, style: .continuous))
+                        .clipShape(RoundedRectangle(cornerRadius: Brand.radiusArt, style: .continuous))
                         .tag(d)
                 }
             }
