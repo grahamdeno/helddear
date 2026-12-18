@@ -174,7 +174,7 @@ struct ShareView: View {
                     }
                 }
                 .frame(width: 72, height: 72)
-                .clipShape(RoundedRectangle(cornerRadius: Brand.radiusMd, style: .continuous))
+                .clipShape(RoundedRectangle(cornerRadius: Brand.radius, style: .continuous))
                 VStack(alignment: .leading, spacing: 2) {
                     TextField("What is it?", text: $model.title, axis: .vertical)
                         .lineLimit(1...3)

@@ -51,7 +51,7 @@ struct OwnHolidayFlow: View {
             Question(title: editing == nil ? "What holiday?" : "Change \(editing!.name)",
                      subtitle: "Pick one Held Dear knows, and it fills in the date, or type your own.", style: .title)
             TextField("Type a holiday", text: $name)
-                .font(Brand.display(28, relativeTo: .title2))
+                .font(Brand.serif(.section))
                 .submitLabel(.next)
                 .onSubmit { nameDone() }
                 .padding(.vertical, Brand.space2)
@@ -144,7 +144,7 @@ struct OwnHolidayFlow: View {
             TextField("Search", text: $search)
                 .textStyle(.body)
                 .padding(.horizontal, Brand.space4).frame(minHeight: 48)
-                .background(Brand.card, in: RoundedRectangle(cornerRadius: Brand.radiusMd, style: .continuous))
+                .background(Brand.card, in: RoundedRectangle(cornerRadius: Brand.radius, style: .continuous))
             VStack(spacing: 0) {
                 ForEach(shown, id: \.id) { p in
                     let on = chosen.contains(p.id)

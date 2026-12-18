@@ -129,23 +129,14 @@ struct PlanView: View {
         }
     }
 
-    /// One segment per part. Ready is solid, started is a middle tone, not started is the line colour.
+    /// One readiness mark per part, the same marks as everywhere else (design system v4).
     private var readinessBar: some View {
-        HStack(spacing: 4) {
+        HStack(spacing: 6) {
             ForEach(parts, id: \.id) { act in
-                Rectangle().fill(segmentColor(PartSteps.progress(step: step(act), family: family(act))))
-                    .frame(height: 6)
+                StepCircle(progress: PartSteps.progress(step: step(act), family: family(act)), size: 16)
             }
         }
         .accessibilityHidden(true)
-    }
-
-    private func segmentColor(_ p: PartSteps.Progress) -> Color {
-        switch p {
-        case .ready: Brand.ink
-        case .started: Brand.inkMuted.opacity(0.5)
-        case .notStarted: Brand.line
-        }
     }
 
     private func row(_ act: Act) -> some View {
@@ -305,18 +296,12 @@ struct StepPill: View {
     var body: some View {
         let progress = PartSteps.progress(step: step, family: family)
         let word = PartSteps.pillWord(for: step) + (date.map { " " + $0.formatted(.dateTime.month(.abbreviated).day()) } ?? "")
-        Text(word)
-            .font(.footnote.weight(.semibold))
-            .foregroundStyle(progress == .ready ? Brand.page : (progress == .started ? Brand.ink : Brand.inkMuted))
-            .padding(.horizontal, 12).padding(.vertical, 6)
-            .background {
-                switch progress {
-                case .ready: Capsule().fill(Brand.ink)
-                case .started: Capsule().fill(Brand.ringMiddle)
-                case .notStarted: Capsule().strokeBorder(Brand.inkMuted, lineWidth: 1)
-                }
-            }
-            .fixedSize(horizontal: false, vertical: true)
+        HStack(spacing: 6) {
+            StepCircle(progress: progress, size: 16)
+            Text(word).font(.footnote.weight(.semibold))
+                .foregroundStyle(progress == .notStarted ? Brand.inkSoft : Brand.ink)
+                .fixedSize(horizontal: false, vertical: true)
+        }
     }
 }
 
@@ -403,7 +388,7 @@ private struct PartScreen: View {
                 Eyebrow(text: eyebrow)
                 TextField("What is it?", text: $name, axis: .vertical)
                     .lineLimit(1...3)
-                    .font(Brand.display(44, relativeTo: .largeTitle))
+                    .font(Brand.serif(.title))
                     .foregroundStyle(Brand.ink)
                     .focused($nameFocused)
                     .returnEnds($name) { saveName() }
@@ -483,7 +468,7 @@ private struct PartScreen: View {
     private func card<Content: View>(_ title: String, trailing: String? = nil, @ViewBuilder _ content: () -> Content) -> some View {
         VStack(alignment: .leading, spacing: Brand.space3) {
             HStack(alignment: .firstTextBaseline) {
-                Text(title).font(Brand.serif(20, relativeTo: .title3)).foregroundStyle(Brand.ink)
+                Text(title).font(Brand.serif(.inline)).foregroundStyle(Brand.ink)
                     .accessibilityAddTraits(.isHeader)
                 Spacer(minLength: Brand.space2)
                 if let trailing { Text(trailing).textStyle(.caption, color: Brand.inkMuted) }
@@ -492,8 +477,8 @@ private struct PartScreen: View {
         }
         .padding(Brand.space4)
         .frame(maxWidth: .infinity, alignment: .leading)
-        .background(Brand.raised, in: RoundedRectangle(cornerRadius: 12, style: .continuous))
-        .overlay { RoundedRectangle(cornerRadius: 12, style: .continuous).strokeBorder(Brand.raisedLine, lineWidth: 1) }
+        .background(Brand.raised, in: RoundedRectangle(cornerRadius: Brand.radius, style: .continuous))
+        .overlay { RoundedRectangle(cornerRadius: Brand.radius, style: .continuous).strokeBorder(Brand.raisedLine, lineWidth: 1) }
     }
 
     private func save() { saveNote(); saveName() }
@@ -641,7 +626,7 @@ private struct PartScreen: View {
                         } label: {
                             Text("Use this place").font(.callout.weight(.semibold)).foregroundStyle(Brand.ink)
                                 .frame(maxWidth: .infinity, minHeight: 44)
-                                .overlay { RoundedRectangle(cornerRadius: Brand.radiusLg).strokeBorder(Brand.ink, lineWidth: 1) }
+                                .overlay { RoundedRectangle(cornerRadius: Brand.radius).strokeBorder(Brand.ink, lineWidth: 1) }
                                 .contentShape(Rectangle())
                         }
                         .buttonStyle(PressStyle())
@@ -666,7 +651,7 @@ private struct PartScreen: View {
             .textStyle(.body)
             .padding(.horizontal, Brand.space4)
             .frame(minHeight: 48)
-            .background(Brand.page, in: RoundedRectangle(cornerRadius: Brand.radiusMd, style: .continuous))
+            .background(Brand.page, in: RoundedRectangle(cornerRadius: Brand.radius, style: .continuous))
     }
 
     private func giverChip(_ p: Person) -> some View {
@@ -707,7 +692,7 @@ private struct PartScreen: View {
             TextField("Add a note, like when it arrives", text: $note, axis: .vertical)
                 .lineLimit(1...4)
                 .returnEnds($note)
-                .font(Brand.serif(17, relativeTo: .body, italic: true))
+                .font(Brand.serif(.inline, italic: true))
                 .foregroundStyle(Brand.ink)
                 .focused($noteFocused)
                 .frame(minHeight: 48, alignment: .leading)
@@ -755,7 +740,7 @@ private struct PartScreen: View {
                 Button { pick(next) } label: {
                     Text(Orders.buttonTitle(for: next)).font(.body.weight(.semibold)).foregroundStyle(Brand.onAction)
                         .frame(maxWidth: .infinity, minHeight: 48)
-                        .background(Brand.action, in: RoundedRectangle(cornerRadius: Brand.radiusLg, style: .continuous))
+                        .background(Brand.action, in: RoundedRectangle(cornerRadius: Brand.radius, style: .continuous))
                 }
                 .buttonStyle(PressStyle())
             }
@@ -849,7 +834,7 @@ private struct PartScreen: View {
     private var noteField: some View {
         TextField("Anything to remember, like flavor or size", text: $note, axis: .vertical)
             .lineLimit(1...4)
-            .font(Brand.serif(17, relativeTo: .body, italic: true))
+            .font(Brand.serif(.inline, italic: true))
             .foregroundStyle(Brand.ink)
             .focused($noteFocused)
             .returnEnds($note)
@@ -879,7 +864,7 @@ private struct PartScreen: View {
                 .submitLabel(.done)
                 .padding(.horizontal, Brand.space4)
                 .frame(minHeight: 52)
-                .background(Brand.card, in: RoundedRectangle(cornerRadius: Brand.radiusMd, style: .continuous))
+                .background(Brand.card, in: RoundedRectangle(cornerRadius: Brand.radius, style: .continuous))
             if isLink {
                 TextLink(title: "Paste a copied link") {
                     if UIPasteboard.general.hasURLs, let url = UIPasteboard.general.url { orderText = url.absoluteString }
@@ -931,13 +916,13 @@ private struct PartScreen: View {
                         VStack(alignment: .leading, spacing: 6) {
                             Text(find.name).textStyle(.bodyStrong)
                             Text(Finds.meta(find, due: due)).textStyle(.caption, color: Brand.inkMuted)
-                            Text(find.why).font(Brand.serif(16, relativeTo: .callout)).foregroundStyle(Brand.inkSoft)
+                            Text(find.why).font(Brand.serif(.inline)).foregroundStyle(Brand.inkSoft)
                                 .fixedSize(horizontal: false, vertical: true)
                             HStack(spacing: Brand.space3) {
                                 Button { if !model.useFind(find, for: act) { showLifetime = true } } label: {
                                     Text("Use this").font(.callout.weight(.semibold)).foregroundStyle(Brand.ink)
                                         .frame(maxWidth: .infinity, minHeight: 44)
-                                        .overlay { RoundedRectangle(cornerRadius: Brand.radiusLg).strokeBorder(Brand.ink, lineWidth: 1) }
+                                        .overlay { RoundedRectangle(cornerRadius: Brand.radius).strokeBorder(Brand.ink, lineWidth: 1) }
                                         .contentShape(Rectangle())
                                 }
                                 .buttonStyle(PressStyle())
@@ -957,8 +942,8 @@ private struct PartScreen: View {
                         }
                         .padding(Brand.space4)
                         .frame(maxWidth: .infinity, alignment: .leading)
-                        .background(Brand.raised, in: RoundedRectangle(cornerRadius: Brand.radiusLg, style: .continuous))
-                        .overlay { RoundedRectangle(cornerRadius: Brand.radiusLg, style: .continuous).strokeBorder(Brand.raisedLine, lineWidth: 1) }
+                        .background(Brand.raised, in: RoundedRectangle(cornerRadius: Brand.radius, style: .continuous))
+                        .overlay { RoundedRectangle(cornerRadius: Brand.radius, style: .continuous).strokeBorder(Brand.raisedLine, lineWidth: 1) }
                     }
                 }
             }
@@ -1088,7 +1073,7 @@ struct RelationshipPicker: View {
                         .onSubmit { useTyped() }
                         .padding(.horizontal, Brand.space4)
                         .frame(minHeight: 52)
-                        .background(Brand.card, in: RoundedRectangle(cornerRadius: Brand.radiusMd, style: .continuous))
+                        .background(Brand.card, in: RoundedRectangle(cornerRadius: Brand.radius, style: .continuous))
                         .accessibilityLabel("Who they are")
                     let query = typed.trimmingCharacters(in: .whitespaces)
                     if query.isEmpty {
@@ -1123,12 +1108,12 @@ struct RelationshipPicker: View {
             Text(title).font(.title3.weight(.semibold)).lineLimit(1).minimumScaleFactor(0.8)
                 .foregroundStyle(selected ? Brand.page : Brand.ink)
                 .frame(maxWidth: .infinity, minHeight: 64)
-                .background(selected ? Brand.ink : Brand.card, in: RoundedRectangle(cornerRadius: Brand.radiusMd, style: .continuous))
+                .background(selected ? Brand.ink : Brand.card, in: RoundedRectangle(cornerRadius: Brand.radius, style: .continuous))
                 .overlay {
-                    RoundedRectangle(cornerRadius: Brand.radiusMd, style: .continuous)
+                    RoundedRectangle(cornerRadius: Brand.radius, style: .continuous)
                         .strokeBorder(selected ? Brand.ink : Brand.line, lineWidth: 1)
                 }
-                .contentShape(RoundedRectangle(cornerRadius: Brand.radiusMd, style: .continuous))
+                .contentShape(RoundedRectangle(cornerRadius: Brand.radius, style: .continuous))
         }
         .buttonStyle(PressStyle())
         .accessibilityAddTraits(selected ? [.isButton, .isSelected] : .isButton)

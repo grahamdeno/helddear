@@ -106,7 +106,7 @@ struct BirthdaySuggestionsView: View {
                         .textStyle(.caption, color: Brand.inkMuted)
                     ForEach(shown, id: \.0) { year, assets in
                         VStack(alignment: .leading, spacing: Brand.space2) {
-                            Text(String(year)).font(Brand.serif(22, relativeTo: .title3)).foregroundStyle(Brand.ink)
+                            Text(String(year)).font(Brand.serif(.section)).foregroundStyle(Brand.ink)
                             ScrollView(.horizontal, showsIndicators: false) {
                                 HStack(alignment: .top, spacing: Brand.space2) {
                                     ForEach(assets, id: \.localIdentifier) { asset in tile(asset, year: year) }
@@ -135,7 +135,7 @@ struct BirthdaySuggestionsView: View {
         return VStack(spacing: 6) {
             Button { viewing = SuggestedPhoto(asset: asset, year: year) } label: {
                 AssetThumb(asset: asset, side: 120)
-                    .clipShape(RoundedRectangle(cornerRadius: Brand.radiusSm, style: .continuous))
+                    .clipShape(RoundedRectangle(cornerRadius: Brand.radiusArt, style: .continuous))
             }
             .buttonStyle(PressStyle())
             .accessibilityLabel("Photo from \(year)")
@@ -257,12 +257,12 @@ struct SuggestionViewer: View {
                 Button { onSkip(); dismiss() } label: {
                     Text("Skip").font(.body.weight(.semibold)).foregroundStyle(.white)
                         .frame(maxWidth: .infinity, minHeight: 54)
-                        .background(Color.white.opacity(0.15), in: RoundedRectangle(cornerRadius: 6, style: .continuous))
+                        .background(Color.white.opacity(0.15), in: RoundedRectangle(cornerRadius: Brand.radiusArt, style: .continuous))
                 }
                 Button { onKeep(); dismiss() } label: {
                     Text("Keep for \(name)").font(.body.weight(.semibold)).foregroundStyle(.black)
                         .frame(maxWidth: .infinity, minHeight: 54)
-                        .background(Color.white, in: RoundedRectangle(cornerRadius: 6, style: .continuous))
+                        .background(Color.white, in: RoundedRectangle(cornerRadius: Brand.radiusArt, style: .continuous))
                 }
             }
             .padding(.horizontal, Brand.space5)

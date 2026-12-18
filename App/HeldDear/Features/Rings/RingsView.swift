@@ -27,7 +27,7 @@ struct RingsView: View {
             VStack(alignment: .leading, spacing: 0) {
                 Text("Everyone").textStyle(.title).accessibilityAddTraits(.isHeader)
                 Text(summary(total: rows.count, early: early))
-                    .font(Brand.serif(18, relativeTo: .callout, italic: true)).foregroundStyle(Brand.inkSoft)
+                    .font(Brand.serif(.inline, italic: true)).foregroundStyle(Brand.inkSoft)
                     .padding(.top, Brand.space1)
                     .padding(.bottom, Brand.space5)
                 ForEach(items) { item in
@@ -74,7 +74,7 @@ struct RingsView: View {
         Button { model.push(.holiday(ref.raw, year)) } label: {
             HStack(spacing: Brand.space4) {
                 Text(String(Calendar.current.component(.day, from: date)))
-                    .font(Brand.display(32, relativeTo: .title2)).monospacedDigit()
+                    .font(Brand.serif(.title)).monospacedDigit()
                     .foregroundStyle(Brand.ink).frame(width: big ? nil : 46, alignment: .leading)
                 VStack(alignment: .leading, spacing: 2) {
                     Text(ref.label).textStyle(.bodyStrong).lineLimit(big ? nil : 2)
@@ -105,7 +105,7 @@ struct RingsView: View {
             NavigationLink(value: Nav.person(p.id, focus: nil)) {
                 rowLayout {
                     Text(next.map { String(Calendar.current.component(.day, from: $0.dueDate)) } ?? "–")
-                        .font(Brand.display(32, relativeTo: .title2)).monospacedDigit()
+                        .font(Brand.serif(.title)).monospacedDigit()
                         .foregroundStyle(Brand.ink).frame(width: big ? nil : 46, alignment: .leading)
                     VStack(alignment: .leading, spacing: 2) {
                         Text(p.name).textStyle(.bodyStrong).lineLimit(big ? nil : 2)
@@ -119,7 +119,7 @@ struct RingsView: View {
             Button { sheetPerson = p } label: {
                 Text(reminder(p.ring)).font(.caption.weight(.semibold)).foregroundStyle(Brand.ink)
                     .padding(.horizontal, 10).frame(minHeight: 32)
-                    .background(Brand.card, in: RoundedRectangle(cornerRadius: Brand.radiusSm, style: .continuous))
+                    .background(Brand.card, in: RoundedRectangle(cornerRadius: Brand.radius, style: .continuous))
                     .frame(minHeight: 44)
             }
             .buttonStyle(.plain)
@@ -155,7 +155,7 @@ struct EveryoneView: View {
                 Text(focus.label).textStyle(.title)
                 TextField("Search", text: $search).textStyle(.body)
                     .padding(.horizontal, Brand.space4).frame(minHeight: 48)
-                    .background(Brand.card, in: RoundedRectangle(cornerRadius: Brand.radiusSm, style: .continuous))
+                    .background(Brand.card, in: RoundedRectangle(cornerRadius: Brand.radius, style: .continuous))
                 ForEach([focus] + Ring.allCases.filter { $0 != focus }) { ring in
                     let group = people.filter { $0.ring == ring }
                     if !group.isEmpty {
@@ -176,7 +176,7 @@ struct EveryoneView: View {
                                         ChevronDisc()
                                     }
                                     .padding(.vertical, Brand.space3).padding(.horizontal, Brand.space4)
-                                    .background(Brand.card, in: RoundedRectangle(cornerRadius: Brand.radiusMd, style: .continuous))
+                                    .background(Brand.card, in: RoundedRectangle(cornerRadius: Brand.radius, style: .continuous))
                                 }
                                 .buttonStyle(.plain)
                             }

@@ -115,7 +115,7 @@ struct AddBirthdayView: View {
                 CheckBadge()
             }
             .padding(.vertical, 12).padding(.horizontal, 16)
-            .background(Brand.card, in: RoundedRectangle(cornerRadius: Brand.radiusMd, style: .continuous))
+            .background(Brand.card, in: RoundedRectangle(cornerRadius: Brand.radius, style: .continuous))
         } else if choices.isEmpty {
             ContextLine(text: "New person: \(p.name), \(date)")
         }
@@ -386,7 +386,7 @@ struct AddWishView: View {
                         CheckBadge()
                     }
                     .padding(.vertical, 12).padding(.horizontal, 16)
-                    .background(Brand.card, in: RoundedRectangle(cornerRadius: Brand.radiusMd, style: .continuous))
+                    .background(Brand.card, in: RoundedRectangle(cornerRadius: Brand.radius, style: .continuous))
                 }
             } footer: {
                 PrimaryButton(title: "Save", action: submit)
@@ -436,7 +436,7 @@ struct WhoIsThisFor: View {
             if people.count > 12 {
                 TextField("Search", text: $search).textStyle(.body)
                     .padding(.horizontal, Brand.space4).frame(minHeight: 48)
-                    .background(Brand.card, in: RoundedRectangle(cornerRadius: Brand.radiusSm, style: .continuous))
+                    .background(Brand.card, in: RoundedRectangle(cornerRadius: Brand.radius, style: .continuous))
             }
             VStack(spacing: Brand.space2) {
                 ForEach(sorted, id: \.id) { p in

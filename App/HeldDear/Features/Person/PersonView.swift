@@ -267,7 +267,7 @@ struct PersonView: View {
                     .buttonStyle(.plain)
                     .accessibilityLabel("Back to \(back)")
                     .frame(maxWidth: .infinity, alignment: .leading)
-                    Text(DisplayName.plain(person.name)).font(Brand.serif(19, relativeTo: .headline)).foregroundStyle(Brand.ink)
+                    Text(DisplayName.plain(person.name)).font(Brand.serif(.inline)).foregroundStyle(Brand.ink)
                         .lineLimit(1)
                         .accessibilityAddTraits(.isHeader)
                     Color.clear.frame(maxWidth: .infinity, maxHeight: 1)
@@ -397,7 +397,7 @@ struct PersonView: View {
             VStack(spacing: 0) { content() }
                 .buttonStyle(PressStyle())
                 .padding(.horizontal, Brand.space4)
-                .background(Brand.card, in: RoundedRectangle(cornerRadius: 12, style: .continuous))
+                .background(Brand.card, in: RoundedRectangle(cornerRadius: Brand.radius, style: .continuous))
         }
     }
 
@@ -639,7 +639,7 @@ struct PersonView: View {
                         .foregroundStyle(Brand.ink).lineLimit(NameSize.maxLines).minimumScaleFactor(0.8)
                         .multilineTextAlignment(.leading)
                     if let next = model.nextMoment(for: person) {
-                        Text(subline(next)).font(Brand.display(20, relativeTo: .title3, italic: true)).foregroundStyle(Brand.inkSoft)
+                        Text(subline(next)).font(Brand.serif(.inline, italic: true)).foregroundStyle(Brand.inkSoft)
                     }
                 }
                 .frame(maxWidth: .infinity, alignment: .leading)
@@ -663,13 +663,13 @@ struct PersonView: View {
             if person.loves.isEmpty {
                 Button { editingPortrait = true } label: {
                     Text("What does \(DisplayName.plain(person.name)) love? Add it and every idea gets better.")
-                        .font(Brand.serif(22, relativeTo: .title3, italic: true)).foregroundStyle(Brand.inkSoft)
+                        .font(Brand.serif(.section, italic: true)).foregroundStyle(Brand.inkSoft)
                         .multilineTextAlignment(.leading)
                 }
                 .buttonStyle(.plain)
             } else {
                 Button { editingPortrait = true } label: {
-                    lovesSentence.font(Brand.serif(24, relativeTo: .title3)).foregroundStyle(Brand.ink)
+                    lovesSentence.font(Brand.serif(.section)).foregroundStyle(Brand.ink)
                         .multilineTextAlignment(.leading)
                 }
                 .buttonStyle(.plain)
@@ -747,7 +747,7 @@ struct PersonView: View {
                             Button { messageFor = m } label: {
                                 VStack(alignment: .leading, spacing: 2) {
                                     Text("\u{201C}\(saved ?? usual)\u{201D}")
-                                        .font(Brand.serif(16, relativeTo: .body, italic: true)).foregroundStyle(Brand.inkSoft)
+                                        .font(Brand.serif(.inline, italic: true)).foregroundStyle(Brand.inkSoft)
                                         .multilineTextAlignment(.leading).lineLimit(3)
                                     Text(saved == nil ? "Write your own message" : "Change the message")
                                         .textStyle(.caption, color: Brand.action)
@@ -780,7 +780,7 @@ struct PersonView: View {
             }
         }
         .padding(Brand.space4)
-        .background(Brand.card, in: RoundedRectangle(cornerRadius: Brand.radiusMd, style: .continuous))
+        .background(Brand.card, in: RoundedRectangle(cornerRadius: Brand.radius, style: .continuous))
     }
 
     private var oneYearAgo: LedgerEntry? {
@@ -793,7 +793,7 @@ struct PersonView: View {
         VStack(alignment: .leading, spacing: Brand.space3) {
             Eyebrow(text: "\(Calendar.current.component(.year, from: Date()) - entry.year == 1 ? "1 year ago" : String(entry.year))")
             HStack(alignment: .top, spacing: 14) {
-                PhotoTile(image: PhotoStore.load(entry.cardFile ?? entry.photoFile), label: "Card", height: 112, radius: Brand.radiusSm)
+                PhotoTile(image: PhotoStore.load(entry.cardFile ?? entry.photoFile), label: "Card", height: 112, radius: Brand.radiusArt)
                     .frame(width: 80)
                 VStack(alignment: .leading, spacing: 4) {
                     Text(entry.what).textStyle(.bodyStrong)
@@ -806,12 +806,12 @@ struct PersonView: View {
                     Text("Share as keepsake").font(TypeStyle.callout.strong)
                         .frame(maxWidth: .infinity, minHeight: 56)
                         .foregroundStyle(Brand.action)
-                        .background(Brand.page, in: RoundedRectangle(cornerRadius: Brand.radiusSm, style: .continuous))
+                        .background(Brand.page, in: RoundedRectangle(cornerRadius: Brand.radius, style: .continuous))
                 }
             }
         }
         .padding(Brand.space4)
-        .background(Brand.card, in: RoundedRectangle(cornerRadius: Brand.radiusMd, style: .continuous))
+        .background(Brand.card, in: RoundedRectangle(cornerRadius: Brand.radius, style: .continuous))
     }
 
     /// A skipped Get ahead photo: one quiet next step.
@@ -821,7 +821,7 @@ struct PersonView: View {
             HStack(spacing: 14) {
                 Image(systemName: "plus").font(.system(size: 20, weight: .regular)).foregroundStyle(Brand.ink)
                     .frame(width: 56, height: 56)
-                    .background(Brand.faceFills[0], in: RoundedRectangle(cornerRadius: Brand.radiusMd, style: .continuous))
+                    .background(Brand.faceFills[0], in: RoundedRectangle(cornerRadius: Brand.radius, style: .continuous))
                 VStack(alignment: .leading, spacing: 2) {
                     Text("Choose photos of \(DisplayName.plain(person.name))").font(TypeStyle.callout.strong).foregroundStyle(Brand.ink)
                     Text("Pick as many as you like: photos from their days are kept, plus 30 more. For a whole album, use Share in the Photos app and choose Held Dear.")
@@ -830,7 +830,7 @@ struct PersonView: View {
                 .frame(maxWidth: .infinity, alignment: .leading)
             }
             .padding(Brand.space4)
-            .background(Brand.card, in: RoundedRectangle(cornerRadius: Brand.radiusMd, style: .continuous))
+            .background(Brand.card, in: RoundedRectangle(cornerRadius: Brand.radius, style: .continuous))
         }
         .buttonStyle(.plain)
     }
@@ -893,7 +893,7 @@ struct PersonView: View {
                              preferredItemEncoding: .automatic, photoLibrary: .shared()) {
                     Image(systemName: "plus").font(.system(size: 20, weight: .regular)).foregroundStyle(Brand.action)
                         .frame(width: 88, height: 88)
-                        .background(Brand.card, in: RoundedRectangle(cornerRadius: Brand.radiusSm, style: .continuous))
+                        .background(Brand.card, in: RoundedRectangle(cornerRadius: Brand.radius, style: .continuous))
                 }
                 .accessibilityLabel("Add a photo")
                 ForEach(person.photoFiles.reversed(), id: \.self) { file in
@@ -902,7 +902,7 @@ struct PersonView: View {
                         Button { photoToManage = file } label: {
                             Image(uiImage: image).resizable().scaledToFill()
                                 .frame(width: 88, height: 88)
-                                .clipShape(RoundedRectangle(cornerRadius: Brand.radiusSm, style: .continuous))
+                                .clipShape(RoundedRectangle(cornerRadius: Brand.radiusArt, style: .continuous))
                                 .overlay(alignment: .bottomLeading) {
                                     if isTop {
                                         Text("Top").font(.caption2.weight(.semibold)).foregroundStyle(Brand.page)
@@ -928,10 +928,10 @@ struct PersonView: View {
         } label: {
             HStack(spacing: 14) {
                 // A year with no photo shows the card that was sent, when there was one (Nov 25, 2026).
-                PhotoTile(image: PhotoStore.load(entry.photoFile ?? entry.cardFile), label: "No photo", height: 72, radius: Brand.radiusMd)
+                PhotoTile(image: PhotoStore.load(entry.photoFile ?? entry.cardFile), label: "No photo", height: 72, radius: Brand.radius)
                     .frame(width: 72)
                 VStack(alignment: .leading, spacing: 2) {
-                    Text(String(entry.year)).font(Brand.serif(22, relativeTo: .title3)).foregroundStyle(Brand.ink)
+                    Text(String(entry.year)).font(Brand.serif(.section)).foregroundStyle(Brand.ink)
                     Text(entry.what).font(TypeStyle.body.strong).foregroundStyle(Brand.ink)
                     if let line = entry.line, line != entry.what {
                         Text(line).textStyle(.callout, color: Brand.ink.opacity(0.85)).lineLimit(3)
@@ -1018,8 +1018,8 @@ struct RingSheet: View {
                         }
                         .padding(.vertical, Brand.space3).padding(.horizontal, Brand.space4)
                         .frame(minHeight: 64)
-                        .background(Brand.card, in: RoundedRectangle(cornerRadius: Brand.radiusMd, style: .continuous))
-                        .overlay(RoundedRectangle(cornerRadius: Brand.radiusMd, style: .continuous).stroke(on ? Brand.action : .clear, lineWidth: 2))
+                        .background(Brand.card, in: RoundedRectangle(cornerRadius: Brand.radius, style: .continuous))
+                        .overlay(RoundedRectangle(cornerRadius: Brand.radius, style: .continuous).stroke(on ? Brand.action : .clear, lineWidth: 2))
                     }
                     .buttonStyle(.plain)
                     .accessibilityAddTraits(on ? .isSelected : [])
@@ -1256,14 +1256,14 @@ struct BirthdayMemories: View {
 
     private func yearRow(_ y: ChosenPhotos.Year) -> some View {
         VStack(alignment: .leading, spacing: Brand.space2) {
-            Text(String(y.year)).font(Brand.serif(22, relativeTo: .title3)).foregroundStyle(Brand.ink)
+            Text(String(y.year)).font(Brand.serif(.section)).foregroundStyle(Brand.ink)
             ScrollView(.horizontal, showsIndicators: false) {
                 HStack(spacing: 6) {
                     ForEach(y.files, id: \.self) { file in
                         if let image = PhotoStore.load(file) {
                             Image(uiImage: image).resizable().scaledToFill()
                                 .frame(width: 104, height: 104)
-                                .clipShape(RoundedRectangle(cornerRadius: Brand.radiusSm, style: .continuous))
+                                .clipShape(RoundedRectangle(cornerRadius: Brand.radiusArt, style: .continuous))
                                 .accessibilityLabel("Photo from \(y.year)")
                         }
                     }
@@ -1447,11 +1447,11 @@ struct PersonYears: View {
 
     private func column(_ year: String, _ what: String, current: Bool, open: Bool = false) -> some View {
         VStack(alignment: .leading, spacing: 8) {
-            Text(year).font(Brand.display(22, relativeTo: .title3)).foregroundStyle(current ? Brand.action : Brand.inkMuted)
+            Text(year).font(Brand.serif(.section)).foregroundStyle(current ? Brand.action : Brand.inkMuted)
             Circle().fill(current ? Brand.action : Brand.inkMuted).frame(width: current ? 13 : 9, height: current ? 13 : 9)
                 .padding(.top, current ? 2 : 4)
             Text(what)
-                .font(open ? Brand.serif(15, relativeTo: .callout, italic: true) : .subheadline)
+                .font(open ? Brand.serif(.inline, italic: true) : .subheadline)
                 .foregroundStyle(current ? Brand.action : Brand.inkSoft)
                 .lineLimit(3)
         }
@@ -1475,7 +1475,7 @@ struct PhoneEditor: View {
             TextField(fromContact ?? "Add a number", text: $number)
                 .keyboardType(.phonePad).textStyle(.body)
                 .padding(.horizontal, Brand.space4).frame(minHeight: 56)
-                .background(Brand.card, in: RoundedRectangle(cornerRadius: Brand.radiusMd, style: .continuous))
+                .background(Brand.card, in: RoundedRectangle(cornerRadius: Brand.radius, style: .continuous))
             if person.manualPhone != nil {
                 TextLink(title: fromContact == nil ? "Clear the number" : "Use the number from Contacts") {
                     person.manualPhone = nil
@@ -1511,7 +1511,7 @@ struct PhotoActions: View {
         VStack(spacing: Brand.space4) {
             if let image = PhotoStore.load(file) {
                 Image(uiImage: image).resizable().scaledToFit()
-                    .clipShape(RoundedRectangle(cornerRadius: 12, style: .continuous))
+                    .clipShape(RoundedRectangle(cornerRadius: Brand.radius, style: .continuous))
                     .frame(maxHeight: 320)
                     .accessibilityHidden(true)
             }
@@ -1633,8 +1633,8 @@ struct FocusPicker: View {
                     }
                 }
                 .frame(height: 270)
-                .background(Brand.card, in: RoundedRectangle(cornerRadius: 12, style: .continuous))
-                .clipShape(RoundedRectangle(cornerRadius: 12, style: .continuous))
+                .background(Brand.card, in: RoundedRectangle(cornerRadius: Brand.radius, style: .continuous))
+                .clipShape(RoundedRectangle(cornerRadius: Brand.radius, style: .continuous))
                 if let focus {
                     // How it looks on Home beside the zoom: small and still, so nothing here catches a scroll.
                     HStack(spacing: Brand.space4) {
@@ -1736,7 +1736,7 @@ struct PartTile: View {
                 HStack {
                     if let image {
                         Image(uiImage: image).resizable().scaledToFill().frame(width: 32, height: 32)
-                            .clipShape(RoundedRectangle(cornerRadius: 6, style: .continuous))
+                            .clipShape(RoundedRectangle(cornerRadius: Brand.radiusArt, style: .continuous))
                     } else {
                         Image(systemName: icon).font(.system(size: 20, weight: .light)).foregroundStyle(Brand.action)
                             .frame(height: 32)
@@ -1744,14 +1744,14 @@ struct PartTile: View {
                     Spacer()
                     Image(systemName: "chevron.right").font(.system(size: 13)).foregroundStyle(Brand.inkMuted)
                 }
-                Text(title).font(Brand.serif(20, relativeTo: .title3)).foregroundStyle(Brand.ink)
+                Text(title).font(Brand.serif(.inline)).foregroundStyle(Brand.ink)
                 Text(detail).textStyle(.caption, color: empty ? Brand.action : Brand.inkMuted)
                     .lineLimit(2).multilineTextAlignment(.leading)
             }
             .frame(maxWidth: .infinity, minHeight: 120, alignment: .topLeading)
             .padding(Brand.space4)
-            .background(Brand.raised, in: RoundedRectangle(cornerRadius: 12, style: .continuous))
-            .overlay { RoundedRectangle(cornerRadius: 12, style: .continuous).strokeBorder(Brand.raisedLine, lineWidth: 1) }
+            .background(Brand.raised, in: RoundedRectangle(cornerRadius: Brand.radius, style: .continuous))
+            .overlay { RoundedRectangle(cornerRadius: Brand.radius, style: .continuous).strokeBorder(Brand.raisedLine, lineWidth: 1) }
             .contentShape(Rectangle())
         }
         .buttonStyle(PressStyle())
@@ -1780,11 +1780,11 @@ struct DayMessageEditor: View {
                      style: .title)
             TextField("Write the message", text: $text, axis: .vertical)
                 .lineLimit(3...8)
-                .font(Brand.serif(19, relativeTo: .body, italic: true))
+                .font(Brand.serif(.inline, italic: true))
                 .foregroundStyle(Brand.ink)
                 .padding(Brand.space4)
                 .frame(minHeight: 120, alignment: .topLeading)
-                .background(Brand.card, in: RoundedRectangle(cornerRadius: Brand.radiusMd, style: .continuous))
+                .background(Brand.card, in: RoundedRectangle(cornerRadius: Brand.radius, style: .continuous))
             WriteForMe(kind: .message, facts: { PersonFacts(person: person, moment: moment) }, text: $text)
             if saved != nil {
                 TextLink(title: "Go back to the usual: \u{201C}\(usual)\u{201D}") {

@@ -153,7 +153,7 @@ struct ChooseInnerRingView: View {
                 TextField("Search", text: $search)
                     .textStyle(.body)
                     .padding(.horizontal, Brand.space4).frame(minHeight: 48)
-                    .background(Brand.card, in: RoundedRectangle(cornerRadius: Brand.radiusSm, style: .continuous))
+                    .background(Brand.card, in: RoundedRectangle(cornerRadius: Brand.radius, style: .continuous))
             }
             let shown = filtered
             if search.isEmpty {
@@ -264,6 +264,6 @@ struct NotificationsSetupView: View {
                 .frame(maxWidth: .infinity, alignment: .leading)
         }
         .padding(.vertical, 14).padding(.horizontal, Brand.space4)
-        .background(Brand.card, in: RoundedRectangle(cornerRadius: Brand.radiusMd, style: .continuous))
+        .background(Brand.card, in: RoundedRectangle(cornerRadius: Brand.radius, style: .continuous))
     }
 }

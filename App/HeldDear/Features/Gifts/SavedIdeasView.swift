@@ -12,7 +12,7 @@ struct SavedIdeasView: View {
             VStack(alignment: .leading, spacing: 0) {
                 Text("Ideas").textStyle(.title).accessibilityAddTraits(.isHeader)
                 Text("Saved from anywhere with Share, or typed here.")
-                    .font(Brand.serif(18, relativeTo: .callout, italic: true)).foregroundStyle(Brand.inkSoft)
+                    .font(Brand.serif(.inline, italic: true)).foregroundStyle(Brand.inkSoft)
                     .padding(.top, Brand.space1)
                     .padding(.bottom, Brand.space5)
                 if people.isEmpty {

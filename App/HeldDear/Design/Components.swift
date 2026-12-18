@@ -13,15 +13,10 @@ struct FlowScreen<Content: View, Footer: View>: View {
         VStack(spacing: 0) {
             if let onClose {
                 HStack {
-                    Button(action: onClose) {
-                        Image(systemName: "xmark").font(.system(size: 16, weight: .regular))
-                            .foregroundStyle(Brand.action)
-                            .frame(width: 44, height: 44)
-                    }
-                    .accessibilityLabel("Close")
                     Spacer()
+                    CloseButton(action: onClose)
                 }
-                .padding(.horizontal, Brand.space5 - 12)
+                .padding(.horizontal, Brand.space5 - 8)
             }
             ScrollView {
                 VStack(alignment: .leading, spacing: 24) { content }
@@ -72,7 +67,7 @@ struct PrimaryButton: View {
             Text(title).font(TypeStyle.bodyStrong.font)
                 .frame(maxWidth: .infinity, minHeight: 56)
                 .foregroundStyle(Brand.onAction)
-                .background(Brand.action, in: RoundedRectangle(cornerRadius: Brand.radiusSm, style: .continuous))
+                .background(Brand.action, in: RoundedRectangle(cornerRadius: Brand.radius, style: .continuous))
                 .contentShape(Rectangle())
         }
         .buttonStyle(PressStyle())
@@ -89,7 +84,9 @@ struct SecondaryButton: View {
                 .frame(maxWidth: .infinity, minHeight: 56)
                 .padding(.horizontal, 12)
                 .foregroundStyle(Brand.ink)
-                .background(Brand.card, in: RoundedRectangle(cornerRadius: Brand.radiusSm, style: .continuous))
+                .overlay {
+                    RoundedRectangle(cornerRadius: Brand.radius, style: .continuous).strokeBorder(Brand.raisedLine, lineWidth: 1)
+                }
                 .contentShape(Rectangle())
         }
         .buttonStyle(PressStyle())
@@ -143,7 +140,7 @@ struct OptionRow<Leading: View, Trailing: View>: View {
             }
             .padding(.vertical, Brand.space4)
             .frame(minHeight: 64)
-            .overlay(alignment: .bottom) { Rectangle().fill(Brand.line).frame(height: 1) }
+            .overlay(alignment: .bottom) { Rectangle().fill(Brand.hairline).frame(height: 1) }
             .contentShape(Rectangle())
         }
         .buttonStyle(PressStyle())
@@ -180,7 +177,7 @@ struct CheckBadge: View {
 struct ContextLine: View {
     var text: String
     var body: some View {
-        Text(text).font(Brand.serif(18, relativeTo: .callout, italic: true)).foregroundStyle(Brand.inkSoft)
+        Text(text).font(Brand.serif(.inline, italic: true)).foregroundStyle(Brand.inkSoft)
             .frame(maxWidth: .infinity, alignment: .leading)
     }
 }
@@ -192,65 +189,62 @@ struct Card<Content: View>: View {
         VStack(alignment: .leading, spacing: 14) { content }
             .frame(maxWidth: .infinity, alignment: .leading)
             .padding(padding)
-            .background(Brand.card, in: RoundedRectangle(cornerRadius: Brand.radiusMd, style: .continuous))
+            .background(Brand.raised, in: RoundedRectangle(cornerRadius: Brand.radius, style: .continuous))
+            .overlay {
+                RoundedRectangle(cornerRadius: Brand.radius, style: .continuous).strokeBorder(Brand.hairline, lineWidth: 0.5)
+            }
     }
 }
 
-extension Face {
-    init(person: Person, size: CGFloat = 44, fill: Color? = nil) {
-        self.init(name: person.name, initials: person.initials,
-                  image: ContactsService.shared.thumbnail(contactID: person.contactID) ?? PhotoStore.load(person.photoFiles.last),
-                  size: size, fill: fill)
+/// Close for sheets and flows: a round 44 pt button, top right (design system v4, Dec 17, 2026).
+struct CloseButton: View {
+    var action: () -> Void
+    var body: some View {
+        Button(action: action) {
+            Image(systemName: "xmark").font(.system(size: 16, weight: .regular))
+                .foregroundStyle(Brand.ink)
+                .frame(width: 44, height: 44)
+                .background(Brand.raised, in: Circle())
+                .overlay { Circle().strokeBorder(Brand.hairline, lineWidth: 1) }
+        }
+        .buttonStyle(PressStyle())
+        .accessibilityLabel("Close")
     }
 }
 
-/// A placeholder tile for a photo that isn't there, or the photo itself.
-struct PhotoTile: View {
-    var image: UIImage?
-    var label: String
-    var height: CGFloat = 150
-    var radius: CGFloat = Brand.radiusMd
+/// Where an item stands, as a circle: empty to decide, half on the way, filled with a check when ready. The words
+/// always sit beside it, so the circle is never the only signal. The one set of readiness marks, used everywhere
+/// (design system v4, Dec 17, 2026): grey ring, oxblood half, oxblood fill.
+struct StepCircle: View {
+    let progress: PartSteps.Progress
+    var size: CGFloat = 20
 
     var body: some View {
         ZStack {
-            if let image {
-                FaceFillImage(image: image)
-            } else {
-                Brand.faceFills[0]
-                Text(label).textStyle(.caption, color: Brand.ink.opacity(0.8)).multilineTextAlignment(.center).padding(12)
+            switch progress {
+            case .notStarted:
+                Circle().strokeBorder(Brand.raisedLine, lineWidth: 1.5)
+            case .started:
+                Circle().strokeBorder(Brand.action, lineWidth: 1.5)
+                HalfDisc().fill(Brand.action).padding(1.5)
+            case .ready:
+                Circle().fill(Brand.action)
+                Image(systemName: "checkmark").font(.system(size: size * 0.5, weight: .bold)).foregroundStyle(Brand.onAction)
             }
         }
-        .frame(maxWidth: .infinity)
-        .frame(height: height)
-        .clipShape(RoundedRectangle(cornerRadius: radius, style: .continuous))
-        .accessibilityLabel(label)
+        .frame(width: size, height: size)
+        .accessibilityHidden(true)
     }
 }
 
-/// The one-line input. Voice input is the keyboard's own microphone (Held Dear's dictation button was removed, Graham,
-/// Nov 25, 2026).
-struct LineField: View {
-    var label: String
-    @Binding var text: String
-    var placeholder: String = ""
-    var onSubmit: () -> Void = {}
-    @FocusState private var focused: Bool
-
-    var body: some View {
-        VStack(alignment: .leading, spacing: 6) {
-            Text(label).font(TypeStyle.caption.font).foregroundStyle(Brand.inkMuted)
-            TextField(placeholder, text: $text)
-                .font(Brand.serif(22, relativeTo: .title3))
-                .foregroundStyle(Brand.ink)
-                .focused($focused)
-                .submitLabel(.done)
-                .onSubmit(onSubmit)
-                .padding(.horizontal, Brand.space4).padding(.vertical, 8)
-                .frame(minHeight: 60)
-                .overlay(alignment: .bottom) {
-                    Rectangle().fill(focused ? Brand.action : Brand.line).frame(height: 1)
-                }
-                .onTapGesture { focused = true }
-        }
+/// The left half of a circle.
+private struct HalfDisc: Shape {
+    func path(in rect: CGRect) -> Path {
+        var p = Path()
+        let c = CGPoint(x: rect.midX, y: rect.midY)
+        p.move(to: CGPoint(x: rect.midX, y: rect.minY))
+        p.addArc(center: c, radius: min(rect.width, rect.height) / 2, startAngle: .degrees(-90), endAngle: .degrees(90), clockwise: true)
+        p.closeSubpath()
+        return p
     }
 }

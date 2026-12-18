@@ -67,7 +67,7 @@ struct NextStepView: View {
                      subtitle: "That leaves time for shipping before \(OccasionDates.longDate(moment.dueDate)).")
             Card {
                 HStack(spacing: 14) {
-                    PhotoTile(image: PhotoStore.load(wish?.imageFile), label: "Gift", height: 72, radius: Brand.radiusMd)
+                    PhotoTile(image: PhotoStore.load(wish?.imageFile), label: "Gift", height: 72, radius: Brand.radius)
                         .frame(width: 72)
                     VStack(alignment: .leading, spacing: 2) {
                         Text(title).textStyle(.bodyStrong)
@@ -187,7 +187,7 @@ struct NextStepView: View {
                 Image(systemName: "plus").font(.system(size: 20, weight: .regular))
                     .foregroundStyle(Brand.ink)
                     .frame(width: 56, height: 56)
-                    .background(Brand.faceFills[0], in: RoundedRectangle(cornerRadius: Brand.radiusMd, style: .continuous))
+                    .background(Brand.faceFills[0], in: RoundedRectangle(cornerRadius: Brand.radius, style: .continuous))
                 VStack(alignment: .leading, spacing: 2) {
                     Text("Add a photo of you two").font(TypeStyle.callout.strong).foregroundStyle(Brand.ink)
                     Text("For the message on the day").textStyle(.caption, color: Brand.inkMuted)
@@ -205,7 +205,7 @@ struct NextStepView: View {
                 .accessibilityLabel("Skip")
             }
             .padding(Brand.space4)
-            .background(Brand.card, in: RoundedRectangle(cornerRadius: Brand.radiusMd, style: .continuous))
+            .background(Brand.card, in: RoundedRectangle(cornerRadius: Brand.radius, style: .continuous))
         }
     }
 
@@ -306,7 +306,7 @@ struct PhotoStep: View {
                             if on { CheckBadge(size: 26).padding(10) }
                         }
                         .padding(on ? 3 : 0)
-                        .overlay(RoundedRectangle(cornerRadius: Brand.radiusMd + 3, style: .continuous)
+                        .overlay(RoundedRectangle(cornerRadius: Brand.radius + 3, style: .continuous)
                             .stroke(on ? Brand.action : Color.clear, lineWidth: 3))
                     }
                     .buttonStyle(.plain)
@@ -317,7 +317,7 @@ struct PhotoStep: View {
                     Text(choices.isEmpty ? "Add a photo" : "Choose another")
                         .font(TypeStyle.callout.strong).foregroundStyle(Brand.action)
                         .frame(maxWidth: .infinity).frame(height: 150)
-                        .background(Brand.card, in: RoundedRectangle(cornerRadius: Brand.radiusMd, style: .continuous))
+                        .background(Brand.card, in: RoundedRectangle(cornerRadius: Brand.radius, style: .continuous))
                 }
             }
         } footer: {
@@ -345,8 +345,8 @@ struct PhotoStep: View {
                         CardView(design: d, content: cardContent)
                             .scaleEffect(0.58)
                             .frame(width: CardView.size.width * 0.58, height: CardView.size.height * 0.58)
-                            .clipShape(RoundedRectangle(cornerRadius: Brand.radiusSm, style: .continuous))
-                            .overlay(RoundedRectangle(cornerRadius: Brand.radiusSm, style: .continuous).stroke(Brand.line, lineWidth: 1))
+                            .clipShape(RoundedRectangle(cornerRadius: Brand.radiusArt, style: .continuous))
+                            .overlay(RoundedRectangle(cornerRadius: Brand.radiusArt, style: .continuous).stroke(Brand.line, lineWidth: 1))
                         if !d.isFree && !purchases.hasLifetime { Tag(text: "Lifetime").padding(10) }
                     }
                     .frame(maxWidth: .infinity)
@@ -398,7 +398,7 @@ struct PhotoStep: View {
             CardView(design: design, content: cardContent)
                 .scaleEffect(0.4)
                 .frame(width: CardView.size.width * 0.4, height: CardView.size.height * 0.4)
-                .clipShape(RoundedRectangle(cornerRadius: Brand.radiusSm, style: .continuous))
+                .clipShape(RoundedRectangle(cornerRadius: Brand.radiusArt, style: .continuous))
                 .frame(maxWidth: .infinity)
                 .accessibilityHidden(true)
         } footer: {

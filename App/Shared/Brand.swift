@@ -11,7 +11,11 @@ enum Brand {
     /// The lower band (timeline, years) and quiet fills.
     static let card = dynamic(0xE3DCD1, 0x221F1B)
     /// A lighter sheet that content sits on, so sections read as separate things (feedback on build 1016).
-    static let raised = dynamic(0xF8F4EE, 0x2E2A25)
+    /// Design system v4 (approved Dec 17, 2026): two surfaces, the page and this raised sheet, plus a hairline.
+    static let raised = dynamic(0xFAF7F2, 0x26221E)
+    /// The hairline between rows inside a raised group. The group's fill marks its edge, so the hairline is a quiet
+    /// divider, not a control boundary; anything you tap keeps `raisedLine` (3:1, UX-7).
+    static let hairline = dynamic(0xCFC6B8, 0x3D3832, high: (0x8F8475, 0x847A6D))
     /// Borders and dividers reach 3:1 against the page (Fable's audit UX-7, Nov 24, 2026), and darken further with
     /// Increase Contrast.
     static let raisedLine = dynamic(0x8F8475, 0x847A6D, high: (0x6E6457, 0xA39888))
@@ -69,6 +73,32 @@ enum Brand {
         return Font.custom(italic ? TypeStyle.displayItalic : TypeStyle.displayLight, size: size, relativeTo: style)
     }
 
+    /// The serif in five sizes (design system v4, Dec 17, 2026). Light at 40 and up, Regular below.
+    /// Hero: the person's name on their page. Page: a holiday's or Home's big name. Title: a list page's title.
+    /// Section: a heading inside a page. Inline: a name or date in a row.
+    enum SerifSize: CGFloat, CaseIterable {
+        case hero = 112, page = 72, title = 40, section = 24, inline = 20
+
+        var relative: Font.TextStyle {
+            switch self {
+            case .hero, .page, .title: .largeTitle
+            case .section: .title3
+            case .inline: .body
+            }
+        }
+    }
+
+    static func serif(_ size: SerifSize, italic: Bool = false) -> Font {
+        size.rawValue >= 40
+            ? display(size.rawValue, relativeTo: size.relative, italic: italic)
+            : serif(size.rawValue, relativeTo: size.relative, italic: italic)
+    }
+
+    /// The nearest of the five sizes, for moving an old size onto the scale.
+    static func nearest(_ points: CGFloat) -> SerifSize {
+        SerifSize.allCases.min { abs($0.rawValue - points) < abs($1.rawValue - points) }!
+    }
+
     /// The text serif, for sentences and quotes at reading sizes (Fraunces 9pt).
     static func serif(_ size: CGFloat, relativeTo style: Font.TextStyle = .body, italic: Bool = false) -> Font {
         guard TypeStyle.hasSerif else { return Font.system(size: size, design: .serif) }
@@ -84,9 +114,11 @@ enum Brand {
     static let space4: CGFloat = 16
     static let space5: CGFloat = 24
     static let space6: CGFloat = 32
-    static let radiusSm: CGFloat = 4
-    static let radiusMd: CGFloat = 4
-    static let radiusLg: CGFloat = 6
+    /// Corners (design system v4, Dec 17, 2026): 12 for buttons, cards and fields; 6 for card art and photos;
+    /// 22 for round buttons.
+    static let radius: CGFloat = 12
+    static let radiusArt: CGFloat = 6
+    static let radiusRound: CGFloat = 22
 }
 
 extension UIColor {
@@ -109,8 +141,8 @@ enum TypeStyle {
 
     var size: CGFloat {
         switch self {
-        case .display: 44
-        case .title: 34
+        case .display: 40
+        case .title: 40
         case .headline: 24
         case .body, .bodyStrong: 17
         case .callout: 15

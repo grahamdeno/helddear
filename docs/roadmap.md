@@ -194,6 +194,30 @@ Newest first. Refined decisions only. Decisions before Nov 13 not repeated here 
   Submit moves to about Dec 11 to 12.
 - **First-use audit (Nov 27, 2026):** Fable passed PR #158 at 91fb973 (U1 to U12, V1 to V5, story 4.1 tips); merged on
   Graham's go.
+- **Added to 1.0 (approved Dec 17, 2026), the design pass:** eight stories from the design review and the canvas
+  "Held Dear: suggested changes", built by Opus on branch `design/1.0-pass`, design system first, each PR reviewed by
+  Fable. New on-screen words are read back to Graham before they're used.
+  - **D1, one design system.** As a user, I want every screen drawn from one set of parts so that the app feels like
+    one thing. The serif in five sizes (Hero 112, Page 72, Title 40, Section 24, Inline 20; Light at 40 and up); two
+    surfaces (page, raised) and a hairline; corners 12 for buttons, cards and fields, 6 for card art, 22 for round
+    buttons; one set of readiness marks (to decide, on the way, ready) everywhere; the system back button on pushed
+    pages; close as a round button top right; oxblood in light mode, salmon #D98A7E in dark mode.
+  - **D2, regular Home.** Nothing shrinks; the page scrolls. No initial circle without a photo and no gold sweep. One
+    button always plans the day. "[Name] next" in place of "[Name] needs you". + top left (Add someone, Save an idea),
+    You top right. The timeline stays at the bottom.
+  - **D3, Home at accessibility text sizes.** The timeline becomes a "Coming up" list; the main button stays on screen.
+  - **D4, Home in dark mode** as mocked on the canvas.
+  - **D5, a person's page with day cards.** A row of day cards under the name; the selected card has a light fill and
+    an outline, not black; tapping another card shows its plan. The plan as a checklist, where tapping a circle moves
+    a part on; one oxblood button; Message, Call, Card and Ideas in one row; Loves, Ideas, Photos, Details and Years in
+    one list; no giant initial.
+  - **D6, Christmas and other holidays as a grid.** People down the side, parts across, one readiness mark each; an
+    empty holiday looks empty, with "Nothing ready yet"; the button names whoever is least ready.
+  - **D7, a mailed card in five screens.** The reason from the person's next day; Mail or Make side by side with the
+    price; write on a picture of the card, with addresses from Contacts; review and pay on one screen; Done shows the
+    card and when it arrives. The payment and order calls don't change; full Fable review.
+  - **D8, save an idea from anywhere.** + on Home; "Ada: blue skates" finds Ada; the share sheet shows the link's
+    picture and people by their next day, then "Saved for Ada".
 - **Purchases approved:** `com.grahamdeno.helddear.lifetime`, non-consumable, $9.99, Family Sharing on (Nov 20,
   2026). Grok creates it after the first 1.0 test build.
 - **Go-aheads under playbook 1.4.0:** merge PR #11 (Nov 20).

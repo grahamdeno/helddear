@@ -25,7 +25,7 @@ struct PartnerPicker: View {
                 .textInputAutocapitalization(.words).autocorrectionDisabled()
                 .textStyle(.body)
                 .padding(.horizontal, Brand.space4).frame(minHeight: 56)
-                .background(Brand.card, in: RoundedRectangle(cornerRadius: Brand.radiusMd, style: .continuous))
+                .background(Brand.card, in: RoundedRectangle(cornerRadius: Brand.radius, style: .continuous))
             VStack(alignment: .leading, spacing: 0) {
                 if !clean.isEmpty && !choices.contains(where: { $0.name.caseInsensitiveCompare(clean) == .orderedSame }) {
                     OptionRow(title: "Use \u{201C}\(clean)\u{201D}", caption: "Not in Held Dear") { pick(nil, clean) }
@@ -67,13 +67,13 @@ struct CombineAnniversaryCard: View {
                 Button { model.combine(keep: keep, drop: drop) } label: {
                     Text("Make it one").textStyle(.bodyStrong, color: Brand.onAction)
                         .padding(.horizontal, Brand.space4).frame(minHeight: 44)
-                        .background(Brand.action, in: RoundedRectangle(cornerRadius: Brand.radiusMd, style: .continuous))
+                        .background(Brand.action, in: RoundedRectangle(cornerRadius: Brand.radius, style: .continuous))
                 }
                 TextLink(title: "Keep both") { model.skipCombine(keep, drop) }
             }
         }
         .padding(Brand.space5)
         .frame(maxWidth: .infinity, alignment: .leading)
-        .background(Brand.card, in: RoundedRectangle(cornerRadius: Brand.radiusMd, style: .continuous))
+        .background(Brand.card, in: RoundedRectangle(cornerRadius: Brand.radius, style: .continuous))
     }
 }

@@ -26,9 +26,9 @@ struct CardPhotoStrip: View {
                             }
                         }
                         .frame(width: 52, height: 52)
-                        .clipShape(RoundedRectangle(cornerRadius: 6, style: .continuous))
+                        .clipShape(RoundedRectangle(cornerRadius: Brand.radiusArt, style: .continuous))
                         .overlay {
-                            RoundedRectangle(cornerRadius: 6, style: .continuous)
+                            RoundedRectangle(cornerRadius: Brand.radiusArt, style: .continuous)
                                 .strokeBorder(isOn(i) ? Brand.action : Color.clear, lineWidth: i == selected ? 3 : 2)
                         }
                         .overlay(alignment: .topTrailing) {
@@ -53,7 +53,7 @@ struct CardPhotoStrip: View {
                         }
                         .foregroundStyle(Brand.action)
                         .frame(width: 52, height: 52)
-                        .background(Brand.card, in: RoundedRectangle(cornerRadius: 6, style: .continuous))
+                        .background(Brand.card, in: RoundedRectangle(cornerRadius: Brand.radiusArt, style: .continuous))
                         .frame(width: 56, height: 56)
                     }
                     .accessibilityLabel("Choose a photo from your library")

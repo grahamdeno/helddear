@@ -34,7 +34,7 @@ private struct SpotlightLayer: View {
     @Environment(\.accessibilityReduceTransparency) private var reduceTransparency
 
     var body: some View {
-        let shape = CutOut(hole: hole, radius: Brand.radiusMd)
+        let shape = CutOut(hole: hole, radius: Brand.radius)
         // A dim, not a blur (Fable's review, Graham agreed Nov 28, 2026): the screen stays readable, so the tip can point
         // at what's behind it (Home's tip is about the big name).
         Rectangle().fill(Color.black.opacity(reduceTransparency ? 0.55 : 0.35))

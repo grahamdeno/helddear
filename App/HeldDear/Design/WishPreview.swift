@@ -34,10 +34,10 @@ struct WishPreview: View {
         if let image = PhotoStore.load(wish.imageFile) {
             Image(uiImage: image).resizable().scaledToFill()
                 .frame(width: 56, height: 56)
-                .clipShape(RoundedRectangle(cornerRadius: Brand.radiusSm, style: .continuous))
+                .clipShape(RoundedRectangle(cornerRadius: Brand.radiusArt, style: .continuous))
                 .accessibilityHidden(true)
         } else if link != nil {
-            RoundedRectangle(cornerRadius: Brand.radiusSm, style: .continuous).fill(Brand.raised)
+            RoundedRectangle(cornerRadius: Brand.radiusArt, style: .continuous).fill(Brand.raised)
                 .frame(width: 56, height: 56)
                 .overlay(Image(systemName: "link").foregroundStyle(Brand.inkMuted))
                 .accessibilityHidden(true)

@@ -48,7 +48,7 @@ struct LifetimeView: View {
                         benefit("photo.on.rectangle", "Every year of birthday photos, from your library")
                     }
                     .padding(Brand.space4 + 4)
-                    .background(Brand.card, in: RoundedRectangle(cornerRadius: Brand.radiusMd, style: .continuous))
+                    .background(Brand.card, in: RoundedRectangle(cornerRadius: Brand.radius, style: .continuous))
                 }
                 .padding(.horizontal, Brand.space5)
             }
@@ -289,7 +289,7 @@ struct SettingsView: View {
             YourPhotoCircle(file: yourPhotoFile, size: 64)
             VStack(alignment: .leading, spacing: 4) {
                 Text(yourName.isEmpty ? "Add your name" : yourName)
-                    .font(Brand.display(28, relativeTo: .title2)).foregroundStyle(Brand.ink)
+                    .font(Brand.serif(.section)).foregroundStyle(Brand.ink)
                 Text(line.isEmpty ? "Your photo, birthday and anniversary" : line)
                     .textStyle(.caption, color: Brand.inkMuted).multilineTextAlignment(.leading)
             }
@@ -298,8 +298,8 @@ struct SettingsView: View {
                 .accessibilityHidden(true)
         }
         .padding(Brand.space4)
-        .background(Brand.raised, in: RoundedRectangle(cornerRadius: Brand.radiusLg, style: .continuous))
-        .overlay(RoundedRectangle(cornerRadius: Brand.radiusLg, style: .continuous).stroke(Brand.raisedLine, lineWidth: 1))
+        .background(Brand.raised, in: RoundedRectangle(cornerRadius: Brand.radius, style: .continuous))
+        .overlay(RoundedRectangle(cornerRadius: Brand.radius, style: .continuous).stroke(Brand.raisedLine, lineWidth: 1))
         .contentShape(Rectangle())
         .accessibilityElement(children: .combine)
         .accessibilityHint("Opens your profile")
@@ -309,16 +309,16 @@ struct SettingsView: View {
         if purchases.hasLifetime {
             YouRow(icon: "heart", title: "Held Dear Lifetime", detail: "On", caption: "Thank you") { showLifetime = true }
                 .padding(.horizontal, Brand.space4)
-                .background(Brand.card, in: RoundedRectangle(cornerRadius: Brand.radiusLg, style: .continuous))
+                .background(Brand.card, in: RoundedRectangle(cornerRadius: Brand.radius, style: .continuous))
         } else {
             VStack(alignment: .leading, spacing: Brand.space3) {
-                Text("Held Dear Lifetime").font(Brand.display(24, relativeTo: .title3)).foregroundStyle(Brand.ink)
+                Text("Held Dear Lifetime").font(Brand.serif(.section)).foregroundStyle(Brand.ink)
                 Text("Every card design, the Lock Screen widget and the look-back. Pay once, \(purchases.priceText).")
                     .textStyle(.callout, color: Brand.inkSoft)
                 PrimaryButton(title: "See Lifetime") { showLifetime = true }
             }
             .padding(Brand.space4)
-            .background(Brand.card, in: RoundedRectangle(cornerRadius: Brand.radiusLg, style: .continuous))
+            .background(Brand.card, in: RoundedRectangle(cornerRadius: Brand.radius, style: .continuous))
         }
     }
 
@@ -328,7 +328,7 @@ struct SettingsView: View {
             VStack(spacing: 0) { content() }
                 .buttonStyle(PressStyle())
                 .padding(.horizontal, Brand.space4)
-                .background(Brand.card, in: RoundedRectangle(cornerRadius: Brand.radiusLg, style: .continuous))
+                .background(Brand.card, in: RoundedRectangle(cornerRadius: Brand.radius, style: .continuous))
         }
     }
 
@@ -355,7 +355,7 @@ struct SettingsView: View {
     private func card<Content: View>(@ViewBuilder _ content: () -> Content) -> some View {
         content()
             .padding(.vertical, Brand.space3).padding(.horizontal, Brand.space4)
-            .background(Brand.card, in: RoundedRectangle(cornerRadius: Brand.radiusMd, style: .continuous))
+            .background(Brand.card, in: RoundedRectangle(cornerRadius: Brand.radius, style: .continuous))
     }
 
     private func toggleText(_ title: String, _ caption: String?) -> some View {
@@ -421,7 +421,7 @@ struct SettingsView: View {
                 .textStyle(.body)
                 .padding(.horizontal, Brand.space4)
                 .frame(minHeight: 52)
-                .background(Brand.card, in: RoundedRectangle(cornerRadius: Brand.radiusMd, style: .continuous))
+                .background(Brand.card, in: RoundedRectangle(cornerRadius: Brand.radius, style: .continuous))
             Text("Shown in the circle on Home.").textStyle(.caption, color: Brand.inkMuted)
         }
         if AppFeatures.mailedCards {
@@ -479,7 +479,7 @@ struct SettingsView: View {
                 .textStyle(.body)
                 .padding(.horizontal, Brand.space4)
                 .frame(minHeight: 52)
-                .background(Brand.card, in: RoundedRectangle(cornerRadius: Brand.radiusMd, style: .continuous))
+                .background(Brand.card, in: RoundedRectangle(cornerRadius: Brand.radius, style: .continuous))
                 .accessibilityLabel("Sign cards as")
             Text("Your cards end with \"from\" and this. Empty uses your name.").textStyle(.caption, color: Brand.inkMuted)
         }
@@ -513,7 +513,7 @@ struct SettingsView: View {
                                 }
                             }
                             .frame(width: 48, height: 48)
-                            .clipShape(RoundedRectangle(cornerRadius: 6, style: .continuous))
+                            .clipShape(RoundedRectangle(cornerRadius: Brand.radiusArt, style: .continuous))
                             .accessibilityHidden(true)
                         } trailing: {
                             ChevronDisc()
