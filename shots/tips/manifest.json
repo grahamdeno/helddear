@@ -1,0 +1,62 @@
+[
+  {
+    "attachments" : [
+      {
+        "configurationName" : "Test Scheme Action",
+        "deviceId" : "3A3833F0-9ECC-41F1-AACC-C86662581AFB",
+        "deviceName" : "iPhone 17 Pro",
+        "exportedFileName" : "BF78A109-8CBD-43CD-9DC5-5A7F6F88B829.png",
+        "isAssociatedWithFailure" : false,
+        "suggestedHumanReadableName" : "tips · Holiday, with tip_0_D95FC6AB-A5F1-4687-8AF9-5CAE9D614EA4.png",
+        "timestamp" : 1797594182.849
+      }
+    ],
+    "testIdentifier" : "TipTests/testHolidayPageCutOutSitsOnTheTip()",
+    "testIdentifierURL" : "test://com.apple.xcode/HeldDear/HeldDearUITests/TipTests/testHolidayPageCutOutSitsOnTheTip"
+  },
+  {
+    "attachments" : [
+      {
+        "configurationName" : "Test Scheme Action",
+        "deviceId" : "3A3833F0-9ECC-41F1-AACC-C86662581AFB",
+        "deviceName" : "iPhone 17 Pro",
+        "exportedFileName" : "1DF1A721-1C10-452B-9A9B-604925F1A65D.png",
+        "isAssociatedWithFailure" : false,
+        "suggestedHumanReadableName" : "tips · Home, with tip_0_84A6855D-ADAD-4ED4-B57D-9E225D046037.png",
+        "timestamp" : 1797594256.935
+      }
+    ],
+    "testIdentifier" : "TipTests/testHomeTipShowsOnceAndStaysGone()",
+    "testIdentifierURL" : "test://com.apple.xcode/HeldDear/HeldDearUITests/TipTests/testHomeTipShowsOnceAndStaysGone"
+  },
+  {
+    "attachments" : [
+      {
+        "configurationName" : "Test Scheme Action",
+        "deviceId" : "3A3833F0-9ECC-41F1-AACC-C86662581AFB",
+        "deviceName" : "iPhone 17 Pro",
+        "exportedFileName" : "52385D2C-1EE5-4E81-8316-EF49DC248E6C.png",
+        "isAssociatedWithFailure" : false,
+        "suggestedHumanReadableName" : "tips · Person, with tip_0_B325FBAA-1865-48F3-8485-A11E8FBEB227.png",
+        "timestamp" : 1797594297.885
+      }
+    ],
+    "testIdentifier" : "TipTests/testPersonPageShowsOneTipPerVisit()",
+    "testIdentifierURL" : "test://com.apple.xcode/HeldDear/HeldDearUITests/TipTests/testPersonPageShowsOneTipPerVisit"
+  },
+  {
+    "attachments" : [
+      {
+        "configurationName" : "Test Scheme Action",
+        "deviceId" : "3A3833F0-9ECC-41F1-AACC-C86662581AFB",
+        "deviceName" : "iPhone 17 Pro",
+        "exportedFileName" : "4A24E309-FC3F-4224-8C5A-1B134D06DDEE.png",
+        "isAssociatedWithFailure" : false,
+        "suggestedHumanReadableName" : "tips · Home, after tapping outside the tip_0_1F8BDC03-0D54-4617-85B7-EC0C5A294C7B.png",
+        "timestamp" : 1797594320.145
+      }
+    ],
+    "testIdentifier" : "TipTests/testTappingOutsideTheTipClearsIt()",
+    "testIdentifierURL" : "test://com.apple.xcode/HeldDear/HeldDearUITests/TipTests/testTappingOutsideTheTipClearsIt"
+  }
+]
