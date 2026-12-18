@@ -1,0 +1,170 @@
+[
+  {
+    "attachments" : [
+      {
+        "configurationName" : "Test Scheme Action",
+        "deviceId" : "3A3833F0-9ECC-41F1-AACC-C86662581AFB",
+        "deviceName" : "iPhone 17 Pro",
+        "exportedFileName" : "873F7E73-0FC7-4138-8951-BED00D463583.ips",
+        "isAssociatedWithFailure" : false,
+        "suggestedHumanReadableName" : "Crash Log 2026-12-18 at 12.14.27 AM.ips",
+        "timestamp" : 1797552867.405
+      },
+      {
+        "configurationName" : "Test Scheme Action",
+        "deviceId" : "3A3833F0-9ECC-41F1-AACC-C86662581AFB",
+        "deviceName" : "iPhone 17 Pro",
+        "exportedFileName" : "F1DBB224-5913-4986-B839-B9BA957F83F5.mp4",
+        "isAssociatedWithFailure" : false,
+        "suggestedHumanReadableName" : "Screen Recording 2026-12-18 at 12.12.09 AM.mp4",
+        "timestamp" : 1797552729.432
+      }
+    ],
+    "testIdentifier" : "JourneyTests/test01_FirstRunSetup()",
+    "testIdentifierURL" : "test://com.apple.xcode/HeldDear/HeldDearUITests/JourneyTests/test01_FirstRunSetup"
+  },
+  {
+    "attachments" : [
+      {
+        "configurationName" : "Test Scheme Action",
+        "deviceId" : "3A3833F0-9ECC-41F1-AACC-C86662581AFB",
+        "deviceName" : "iPhone 17 Pro",
+        "exportedFileName" : "0E2BE868-7310-4627-BB3E-BBB0E9D594A7.ips",
+        "isAssociatedWithFailure" : false,
+        "suggestedHumanReadableName" : "Crash Log 2026-12-18 at 12.15.01 AM.ips",
+        "timestamp" : 1797552901.836
+      },
+      {
+        "configurationName" : "Test Scheme Action",
+        "deviceId" : "3A3833F0-9ECC-41F1-AACC-C86662581AFB",
+        "deviceName" : "iPhone 17 Pro",
+        "exportedFileName" : "92A71CCB-35A8-41F6-B15F-66896C3BF459.mp4",
+        "isAssociatedWithFailure" : false,
+        "suggestedHumanReadableName" : "Screen Recording 2026-12-18 at 12.14.27 AM.mp4",
+        "timestamp" : 1797552867.441
+      }
+    ],
+    "testIdentifier" : "JourneyTests/test02_ReopenAfterSetup()",
+    "testIdentifierURL" : "test://com.apple.xcode/HeldDear/HeldDearUITests/JourneyTests/test02_ReopenAfterSetup"
+  },
+  {
+    "attachments" : [
+      {
+        "configurationName" : "Test Scheme Action",
+        "deviceId" : "3A3833F0-9ECC-41F1-AACC-C86662581AFB",
+        "deviceName" : "iPhone 17 Pro",
+        "exportedFileName" : "950734AD-0651-4E06-8F66-791C33B835DD.ips",
+        "isAssociatedWithFailure" : false,
+        "suggestedHumanReadableName" : "Crash Log 2026-12-18 at 12.15.28 AM.ips",
+        "timestamp" : 1797552928.224
+      },
+      {
+        "configurationName" : "Test Scheme Action",
+        "deviceId" : "3A3833F0-9ECC-41F1-AACC-C86662581AFB",
+        "deviceName" : "iPhone 17 Pro",
+        "exportedFileName" : "E0A18CFE-0B4F-49B6-99B8-26E16D05F13C.mp4",
+        "isAssociatedWithFailure" : false,
+        "suggestedHumanReadableName" : "Screen Recording 2026-12-18 at 12.15.02 AM.mp4",
+        "timestamp" : 1797552902.175
+      }
+    ],
+    "testIdentifier" : "JourneyTests/test03_AddSomeoneByHandThenQuit()",
+    "testIdentifierURL" : "test://com.apple.xcode/HeldDear/HeldDearUITests/JourneyTests/test03_AddSomeoneByHandThenQuit"
+  },
+  {
+    "attachments" : [
+      {
+        "configurationName" : "Test Scheme Action",
+        "deviceId" : "3A3833F0-9ECC-41F1-AACC-C86662581AFB",
+        "deviceName" : "iPhone 17 Pro",
+        "exportedFileName" : "D97CCEB4-09ED-44A8-8053-9DE4B88A4A09.ips",
+        "isAssociatedWithFailure" : false,
+        "suggestedHumanReadableName" : "Crash Log 2026-12-18 at 12.15.39 AM.ips",
+        "timestamp" : 1797552939.032
+      },
+      {
+        "configurationName" : "Test Scheme Action",
+        "deviceId" : "3A3833F0-9ECC-41F1-AACC-C86662581AFB",
+        "deviceName" : "iPhone 17 Pro",
+        "exportedFileName" : "29121F33-5F2B-44C7-9E1F-3A49D1CD40E5.mp4",
+        "isAssociatedWithFailure" : false,
+        "suggestedHumanReadableName" : "Screen Recording 2026-12-18 at 12.15.30 AM.mp4",
+        "timestamp" : 1797552930.786
+      }
+    ],
+    "testIdentifier" : "JourneyTests/test04_HalfTypedIdeaThenQuit()",
+    "testIdentifierURL" : "test://com.apple.xcode/HeldDear/HeldDearUITests/JourneyTests/test04_HalfTypedIdeaThenQuit"
+  },
+  {
+    "attachments" : [
+      {
+        "configurationName" : "Test Scheme Action",
+        "deviceId" : "3A3833F0-9ECC-41F1-AACC-C86662581AFB",
+        "deviceName" : "iPhone 17 Pro",
+        "exportedFileName" : "B4226EAA-697E-4B34-89F6-DDB8D0DBD558.ips",
+        "isAssociatedWithFailure" : false,
+        "suggestedHumanReadableName" : "Crash Log 2026-12-18 at 12.15.46 AM.ips",
+        "timestamp" : 1797552946.519
+      },
+      {
+        "configurationName" : "Test Scheme Action",
+        "deviceId" : "3A3833F0-9ECC-41F1-AACC-C86662581AFB",
+        "deviceName" : "iPhone 17 Pro",
+        "exportedFileName" : "7A2E7AEE-ADC4-41A7-86D2-7F53E867065F.mp4",
+        "isAssociatedWithFailure" : false,
+        "suggestedHumanReadableName" : "Screen Recording 2026-12-18 at 12.15.39 AM.mp4",
+        "timestamp" : 1797552939.45
+      }
+    ],
+    "testIdentifier" : "JourneyTests/test05_PlanThenBackgroundThenQuit()",
+    "testIdentifierURL" : "test://com.apple.xcode/HeldDear/HeldDearUITests/JourneyTests/test05_PlanThenBackgroundThenQuit"
+  },
+  {
+    "attachments" : [
+      {
+        "configurationName" : "Test Scheme Action",
+        "deviceId" : "3A3833F0-9ECC-41F1-AACC-C86662581AFB",
+        "deviceName" : "iPhone 17 Pro",
+        "exportedFileName" : "CC48540A-DFEC-498A-8CA8-2F3FE0A0AC61.ips",
+        "isAssociatedWithFailure" : false,
+        "suggestedHumanReadableName" : "Crash Log 2026-12-18 at 12.15.50 AM.ips",
+        "timestamp" : 1797552950.87
+      },
+      {
+        "configurationName" : "Test Scheme Action",
+        "deviceId" : "3A3833F0-9ECC-41F1-AACC-C86662581AFB",
+        "deviceName" : "iPhone 17 Pro",
+        "exportedFileName" : "F84E4C5D-23E5-4B6E-934A-2014B3F8D299.mp4",
+        "isAssociatedWithFailure" : false,
+        "suggestedHumanReadableName" : "Screen Recording 2026-12-18 at 12.15.46 AM.mp4",
+        "timestamp" : 1797552946.742
+      }
+    ],
+    "testIdentifier" : "JourneyTests/test06_EditThenRemove()",
+    "testIdentifierURL" : "test://com.apple.xcode/HeldDear/HeldDearUITests/JourneyTests/test06_EditThenRemove"
+  },
+  {
+    "attachments" : [
+      {
+        "configurationName" : "Test Scheme Action",
+        "deviceId" : "3A3833F0-9ECC-41F1-AACC-C86662581AFB",
+        "deviceName" : "iPhone 17 Pro",
+        "exportedFileName" : "4C68EDD0-88FF-4640-BDF1-61A00209604E.ips",
+        "isAssociatedWithFailure" : false,
+        "suggestedHumanReadableName" : "Crash Log 2026-12-18 at 12.15.55 AM.ips",
+        "timestamp" : 1797552955.211
+      },
+      {
+        "configurationName" : "Test Scheme Action",
+        "deviceId" : "3A3833F0-9ECC-41F1-AACC-C86662581AFB",
+        "deviceName" : "iPhone 17 Pro",
+        "exportedFileName" : "7B2A7EA4-AC3B-470A-89A9-B0CDF13B3E6A.mp4",
+        "isAssociatedWithFailure" : false,
+        "suggestedHumanReadableName" : "Screen Recording 2026-12-18 at 12.15.51 AM.mp4",
+        "timestamp" : 1797552951.124
+      }
+    ],
+    "testIdentifier" : "JourneyTests/test07_SettingsExportAndBackToHome()",
+    "testIdentifierURL" : "test://com.apple.xcode/HeldDear/HeldDearUITests/JourneyTests/test07_SettingsExportAndBackToHome"
+  }
+]
