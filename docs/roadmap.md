@@ -356,6 +356,9 @@ budgets, group gifts from several givers.
 - **Two leftovers from Fable's pass of PR #168 (Graham, before release, Dec 17, 2026):** answering "Is March 3
   Quinn's birthday?" never deletes a plan already started on that day (the kind of day changes in place); a double
   tap on Save with "birthday" or "anniversary" typed in the line adds one person.
+  **Merged Dec 18, 2026 (1099fb9)** as PR #170 on Graham's merge go after Fable's pass at 9e7dbc9, with Fable's three
+  low fixes: the kind of day always changes in place (a greeting already sent and recorded years keep up), a one-time
+  day keeps a coming year, and Save stays shut after a typed save. 407 tests, 0 failures; journeys 7 of 7.
 - **Mailed-card server (Dec 17, 2026):** Handwrytten reset every API key on Dec 9; Grok created the key "Held Dear
   mail server" and replaced HANDWRYTTEN_API_KEY on helddear-mail (all environments) on Graham's go. Production
   (cd2602f, same build) and the card-test server were redeployed; both load the card list. Production is still on
