@@ -1,0 +1,71 @@
+[
+  {
+    "attachments" : [
+      {
+        "configurationName" : "Test Scheme Action",
+        "deviceId" : "3A3833F0-9ECC-41F1-AACC-C86662581AFB",
+        "deviceName" : "iPhone 17 Pro",
+        "exportedFileName" : "77029B53-D350-44F5-843C-5A554B447104.png",
+        "isAssociatedWithFailure" : false,
+        "suggestedHumanReadableName" : "interrupted-setup · Reopened after finishing setup_0_146D8290-597F-4459-9E01-27455448F6D0.png",
+        "timestamp" : 1797644076.166
+      },
+      {
+        "configurationName" : "Test Scheme Action",
+        "deviceId" : "3A3833F0-9ECC-41F1-AACC-C86662581AFB",
+        "deviceName" : "iPhone 17 Pro",
+        "exportedFileName" : "E03BC236-CD79-4456-AE4A-3D61DE258193.png",
+        "isAssociatedWithFailure" : false,
+        "suggestedHumanReadableName" : "interrupted-setup · Home after skipping_0_C137FD3A-E62D-4980-82D1-186B19A341D1.png",
+        "timestamp" : 1797644061.997
+      },
+      {
+        "configurationName" : "Test Scheme Action",
+        "deviceId" : "3A3833F0-9ECC-41F1-AACC-C86662581AFB",
+        "deviceName" : "iPhone 17 Pro",
+        "exportedFileName" : "0797B8B7-869A-4348-97A5-4267D3227704.png",
+        "isAssociatedWithFailure" : false,
+        "suggestedHumanReadableName" : "interrupted-setup · Alerts declined note_0_B6C7102F-95CD-4752-8DE6-BA460F898BA0.png",
+        "timestamp" : 1797644055.035
+      },
+      {
+        "configurationName" : "Test Scheme Action",
+        "deviceId" : "3A3833F0-9ECC-41F1-AACC-C86662581AFB",
+        "deviceName" : "iPhone 17 Pro",
+        "exportedFileName" : "BA05CD7E-D39A-4EFF-844A-77FA8DCEBECB.png",
+        "isAssociatedWithFailure" : false,
+        "suggestedHumanReadableName" : "interrupted-setup · Reopened after quitting mid-setup_0_F31B197C-BF3E-49E2-9554-3052B6583B08.png",
+        "timestamp" : 1797643992.731
+      },
+      {
+        "configurationName" : "Test Scheme Action",
+        "deviceId" : "3A3833F0-9ECC-41F1-AACC-C86662581AFB",
+        "deviceName" : "iPhone 17 Pro",
+        "exportedFileName" : "B8F4F87D-8EA2-4961-BFEC-446A0CD2230D.png",
+        "isAssociatedWithFailure" : false,
+        "suggestedHumanReadableName" : "interrupted-setup · Setup, one picked, about to quit_0_EFCA535F-C70A-4F44-9FA5-45D942722B86.png",
+        "timestamp" : 1797643982.79
+      },
+      {
+        "configurationName" : "Test Scheme Action",
+        "deviceId" : "3A3833F0-9ECC-41F1-AACC-C86662581AFB",
+        "deviceName" : "iPhone 17 Pro",
+        "exportedFileName" : "F5562BE5-D350-4FCB-97C8-8AFF4D0E0556.png",
+        "isAssociatedWithFailure" : false,
+        "suggestedHumanReadableName" : "interrupted-setup · Setup, choosing people_0_7B9B10FF-9949-4E45-9533-7D6B38924DDD.png",
+        "timestamp" : 1797643980.726
+      },
+      {
+        "configurationName" : "Test Scheme Action",
+        "deviceId" : "3A3833F0-9ECC-41F1-AACC-C86662581AFB",
+        "deviceName" : "iPhone 17 Pro",
+        "exportedFileName" : "419E7017-01B9-4609-913B-F90325EA3162.png",
+        "isAssociatedWithFailure" : false,
+        "suggestedHumanReadableName" : "interrupted-setup · Setup, first screen_0_E4048046-AEC5-4EF9-8990-2D9E870025A7.png",
+        "timestamp" : 1797643962.351
+      }
+    ],
+    "testIdentifier" : "InterruptedSetupTests/testQuitInTheMiddleOfSetup()",
+    "testIdentifierURL" : "test://com.apple.xcode/HeldDear/HeldDearUITests/InterruptedSetupTests/testQuitInTheMiddleOfSetup"
+  }
+]
