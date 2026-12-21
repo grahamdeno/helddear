@@ -201,7 +201,7 @@ Newest first. Refined decisions only. Decisions before Nov 13 not repeated here 
     one thing. The serif in five sizes (Hero 112, Page 72, Title 40, Section 24, Inline 20; Light at 40 and up); two
     surfaces (page, raised) and a hairline; corners 12 for buttons, cards and fields, 6 for card art, 22 for round
     buttons; one set of readiness marks (to decide, on the way, ready) everywhere; the system back button on pushed
-    pages; close as a round button top right; oxblood in light mode, salmon #D98A7E in dark mode.
+    pages (on iOS 26 a round chevron with no words; Graham chose it over "‹ Home", Dec 21, 2026); close as a round button top right; oxblood in light mode, salmon #D98A7E in dark mode.
   - **D2, regular Home.** Nothing shrinks; the page scrolls. No initial circle without a photo and no gold sweep. One
     button always plans the day. "[Name] next" in place of "[Name] needs you". + top left (Add someone, Save an idea),
     You top right. The timeline stays at the bottom.
