@@ -1,0 +1,5 @@
+Query chain:
+ →Find: Target Application 'com.grahamdeno.helddear'
+  ↪︎Find: Descendants matching type NavigationBar
+    ↪︎Find: Descendants matching type Button
+      ↪︎Find: Element at index 0
