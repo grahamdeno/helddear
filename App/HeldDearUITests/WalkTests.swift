@@ -116,18 +116,21 @@ final class WalkTests: XCTestCase {
     func testPlanAndHolidayPictures() throws {
         try XCTSkipUnless(["default-light", "default-dark", "big-text", "small-phone"].contains(config),
                           "Runs only in the default, big-text and small-phone setups")
-        for (open, screen, title) in [("plan", "Plan, three states", "Ada"),
+        for (open, screen, title) in [("plan", "Ada's page, plan in three states", "Ada"),
                                       ("christmas", "Holiday, Christmas", "Christmas"),
                                       ("grandparents", "Holiday, Grandparents' Day", "Grandparents' Day")] {
             app.terminate()
             app.launchArguments = ["-HeldDearDemo", "-HeldDearDemoPlans", "-HeldDearDemoOpen", open]
             app.launch()
+            // Each page opens on top of Home, so it has a back button; Home has none. Then its name must show.
+            let backButton = app.navigationBars.buttons.element(boundBy: 0)
             let shown = app.staticTexts.matching(NSPredicate(format: "label CONTAINS %@", title)).firstMatch
-            let reached = shown.waitForExistence(timeout: 8)
+            let reached = backButton.waitForExistence(timeout: 8) && shown.waitForExistence(timeout: 3)
+            XCTAssertTrue(reached, "\(screen) didn't open")
             print("CHECK|\(config)|\(screen) opened|\(reached ? "pass" : "fail")")
             Thread.sleep(forTimeInterval: 1)
             record(screen)
-            if open == "plan" { app.swipeUp(); record("Plan, three states, lower") }
+            if open == "plan" { app.swipeUp(); record("Ada's page, plan in three states, lower") }
         }
         print("WALK DONE|\(config)|issues=\(issueCount)")
     }

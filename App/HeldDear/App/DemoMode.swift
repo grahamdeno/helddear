@@ -144,8 +144,10 @@ enum DemoMode {
     private static func openForPicture(_ model: AppModel) {
         switch open {
         case "plan":
-            if let ada = model.allPeople().first(where: { $0.name == "Ada" }), let m = model.nextMoment(for: ada) {
-                model.route = .plan(m.id)
+            // A plan opens as Ada's page, scrolled to that plan (AppModel.navTarget), so push it the same way.
+            if let ada = model.allPeople().first(where: { $0.name == "Ada" }), let m = model.nextMoment(for: ada),
+               let nav = model.navTarget(for: .plan(m.id)) {
+                model.push(nav)
             }
         case "christmas":
             model.push(.holiday(HolidayRef(type: .christmas).raw, nextYear(month: 12, day: 25)))
