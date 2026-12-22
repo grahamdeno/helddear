@@ -9,6 +9,9 @@ struct RingsView: View {
     @Environment(\.dynamicTypeSize) private var typeSize
     /// At the largest text sizes rows stack instead of squeezing, and nothing is cut short (walk run 4, Nov 24, 2026).
     private var big: Bool { typeSize.isAccessibilitySize }
+    /// The day number's column grows with text size, so "29" stays on one line from the default size up
+    /// (Fable, PR #171). The number keeps its own size; the column only sets where the names line up.
+    @ScaledMetric(relativeTo: .largeTitle) private var dayColumn: CGFloat = 46
     private var rowLayout: AnyLayout {
         big ? AnyLayout(VStackLayout(alignment: .leading, spacing: Brand.space2))
             : AnyLayout(HStackLayout(alignment: .center, spacing: Brand.space4))
@@ -75,7 +78,8 @@ struct RingsView: View {
             HStack(spacing: Brand.space4) {
                 Text(String(Calendar.current.component(.day, from: date)))
                     .font(Brand.serif(.title)).monospacedDigit()
-                    .foregroundStyle(Brand.ink).frame(width: big ? nil : 46, alignment: .leading)
+                    .lineLimit(1).fixedSize()
+                        .foregroundStyle(Brand.ink).frame(minWidth: big ? nil : dayColumn, alignment: .leading)
                 VStack(alignment: .leading, spacing: 2) {
                     Text(ref.label).textStyle(.bodyStrong).lineLimit(big ? nil : 2)
                     Text("\(date.formatted(.dateTime.month(.abbreviated).day())) · \(people) \(people == 1 ? "person" : "people")")
@@ -106,7 +110,8 @@ struct RingsView: View {
                 rowLayout {
                     Text(next.map { String(Calendar.current.component(.day, from: $0.dueDate)) } ?? "–")
                         .font(Brand.serif(.title)).monospacedDigit()
-                        .foregroundStyle(Brand.ink).frame(width: big ? nil : 46, alignment: .leading)
+                        .lineLimit(1).fixedSize()
+                        .foregroundStyle(Brand.ink).frame(minWidth: big ? nil : dayColumn, alignment: .leading)
                     VStack(alignment: .leading, spacing: 2) {
                         Text(p.name).textStyle(.bodyStrong).lineLimit(big ? nil : 2)
                         Text(caption(next)).textStyle(.caption, color: Brand.inkMuted).lineLimit(big ? nil : 2)

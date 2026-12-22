@@ -119,10 +119,15 @@ jobs:
             interrupted-setup) ONLY=InterruptedSetupTests ;;
             *) ONLY=WalkTests/testWalkMainScreens ;;
           esac
+          # The design-system pictures (Fable on PR #171) run beside the main walk in these four setups.
+          EXTRA=""
+          case "${{ matrix.config }}" in
+            default-light|default-dark|big-text|small-phone) EXTRA="-only-testing:HeldDearUITests/WalkTests/testPlanAndHolidayPictures" ;;
+          esac
           xcodebuild test -project HeldDear.xcodeproj -scheme HeldDearWalk \
             -destination "id=${{ steps.sim.outputs.udid }}" \
             -resultBundlePath "walk-${{ matrix.config }}.xcresult" \
-            -only-testing:"HeldDearUITests/$ONLY" \
+            -only-testing:"HeldDearUITests/$ONLY" $EXTRA \
             CODE_SIGNING_ALLOWED=NO 2>&1 | tee walk.log | grep -E "AUDIT|NOT REACHED|DENIED OK|CHECK|TRACE|SCREEN|JOURNEY|WALK DONE|error:|Executed|Test Case|XCTAssert" || true
       - name: Summary
         if: always()

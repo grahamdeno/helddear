@@ -2,7 +2,7 @@
 
 ## Playbook
 
-This repo follows Graham's product playbook: **grahamdeno/playbook, version 1.4.0**. Read it before product work:
+This repo follows Graham's product playbook: **grahamdeno/playbook, version 1.5.0**. Read it before product work:
 process.md (stages, gates, the three go-aheads), roles.md, rules.md, items.md, and the standard for the stage you're
 in. If the playbook isn't attached to this session, attach it (add_repo grahamdeno/playbook); don't work from memory.
 The running plan is docs/roadmap.md. The Sonnet log is docs/sonnet-log.md.
@@ -106,10 +106,15 @@ SKU helddear001. iOS 26, iPhone only.
   enforces it.
 - Mailed cards are paid with Apple Pay through Stripe, never in-app purchase (App Review 3.1.3(e)).
 - No guilt: no streaks, red badges, or "you forgot". A missed birthday gets a way back.
-- Horizon look (v3, Nov 12): warm stone pages, each main screen one composed page (no stacked feeds). Names and
-  big numbers in Fraunces (bundled, light display serif); interface text in the system sans. One oxblood
-  `Brand.action` per screen for the main thing to tap; everything else is a text link or a stone-band fill.
-  Time runs left to right (the Home band, a person's years).
+- Look (design system v4, approved Dec 17, 2026; story D1 in the roadmap): warm stone pages, each main screen one
+  composed page (no stacked feeds). Fraunces (bundled) in five sizes only, `Brand.SerifSize`: Hero 112, Page 72,
+  Title 40, Section 24, Inline 20, Light at 40 and up; interface text in the system sans. Two surfaces, `Brand.page`
+  and `Brand.raised`, with `Brand.hairline` between rows in a raised group; anything you tap keeps the 3:1
+  `Brand.raisedLine`. Corners `Brand.radius` 12 (buttons, cards, fields), `radiusArt` 6 (card art, photos),
+  `radiusRound` 22 (round buttons). One set of readiness marks (`StepCircle`, `ReadinessRow`). The system back button
+  on pushed pages; close is the round `CloseButton`, top right. One `Brand.action` per screen for the main thing to
+  tap: oxblood in light mode, salmon #D98A7E in dark. Time runs left to right (the Home band, a person's years).
+  The old stone fill (`Brand.card`) and old line (`Brand.line`) stay on screens not yet redone, until D2 to D7.
 - No pronouns for people: the app doesn't know them. Use the name ("Call Mom").
 
 ## Handoff

@@ -110,6 +110,28 @@ final class WalkTests: XCTestCase {
         print("WALK DONE|\(config)|issues=\(issueCount)")
     }
 
+    /// Pictures for the design system (Fable on PR #171): a plan with parts in all three readiness states, the
+    /// Christmas page, and the longest holiday name. Each page opens on its own launch, so the picture doesn't depend
+    /// on which day Home features. Runs in default-light, default-dark, big-text and small-phone.
+    func testPlanAndHolidayPictures() throws {
+        try XCTSkipUnless(["default-light", "default-dark", "big-text", "small-phone"].contains(config),
+                          "Runs only in the default, big-text and small-phone setups")
+        for (open, screen, title) in [("plan", "Plan, three states", "Ada"),
+                                      ("christmas", "Holiday, Christmas", "Christmas"),
+                                      ("grandparents", "Holiday, Grandparents' Day", "Grandparents' Day")] {
+            app.terminate()
+            app.launchArguments = ["-HeldDearDemo", "-HeldDearDemoPlans", "-HeldDearDemoOpen", open]
+            app.launch()
+            let shown = app.staticTexts.matching(NSPredicate(format: "label CONTAINS %@", title)).firstMatch
+            let reached = shown.waitForExistence(timeout: 8)
+            print("CHECK|\(config)|\(screen) opened|\(reached ? "pass" : "fail")")
+            Thread.sleep(forTimeInterval: 1)
+            record(screen)
+            if open == "plan" { app.swipeUp(); record("Plan, three states, lower") }
+        }
+        print("WALK DONE|\(config)|issues=\(issueCount)")
+    }
+
     /// An iPhone without Apple Intelligence and without Lifetime, at the free plan limit (Nov 28, 2026). Graham's phone
     /// has both, so these two first-use fixes are checked here: U2, Home offers "Plan Ada's birthday" when there's
     /// nothing to suggest; U4, starting a fourth plan opens Lifetime naming the three people with free plans.

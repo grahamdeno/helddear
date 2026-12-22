@@ -29,6 +29,16 @@ enum DemoMode {
     /// plan opens Lifetime naming the three (U4).
     static var freeNoAI: Bool { on && ProcessInfo.processInfo.arguments.contains("-HeldDearDemoFreeNoAI") }
 
+    /// `-HeldDearDemoPlans` (Fable on PR #171): Ada's birthday plan has parts in all three readiness states; Ada and
+    /// Ben have Christmas, Ada's half done; both have "Grandparents' Day", the longest holiday name. With
+    /// `-HeldDearDemoOpen plan`, `christmas` or `grandparents`, the app opens straight on that page for its picture.
+    static var plans: Bool { on && ProcessInfo.processInfo.arguments.contains("-HeldDearDemoPlans") }
+    static var open: String? {
+        let args = ProcessInfo.processInfo.arguments
+        guard on, let i = args.firstIndex(of: "-HeldDearDemoOpen"), i + 1 < args.count else { return nil }
+        return args[i + 1]
+    }
+
     /// Made-up people only (the privacy guard checks names): name, days from today to the birthday, ring.
     static let people: [(name: String, inDays: Int, ring: Ring)] = [
         ("Ada", 3, .inner), ("Ben", 12, .inner), ("Cora", 26, .middle), ("Dev", 41, .middle),
@@ -83,11 +93,66 @@ enum DemoMode {
             for name in ["Ben", "Cora", "Dev"] { startPlan(name, started: true) }
             startPlan("Elsie", started: false)
         }
+        if plans { seedPlans(model) }
         if !freeNoAI, let ada = model.allPeople().first(where: { $0.name == "Ada" }) {
             model.addWish(to: ada, text: "A watercolor class for two")
         }
         model.onboarded = true
         model.firstVisitCardDismissed = true
         model.commit()
+        if plans { openForPicture(model) }
+    }
+
+    /// Parts in turn: to decide, on the way, ready. A part whose steps have no middle (a call) is made ready.
+    @MainActor
+    private static func mix(_ model: AppModel, _ m: Moment, extra: [ActKind]) {
+        for s in PartSuggestions.starter(for: m.type, relationship: m.person?.relationship) {
+            _ = model.addPart(to: m, kind: s.kind, label: s.label)
+        }
+        for kind in extra { _ = model.addPart(to: m, kind: kind, label: nil) }
+        for (i, act) in m.planParts.enumerated() {
+            let steps = PartSteps.steps(for: PartSteps.family(forKindRaw: act.kindRaw))
+            switch i % 3 {
+            case 0: break
+            case 1: _ = model.setStep(act, steps.count > 2 ? steps[1] : steps[steps.count - 1])
+            default: _ = model.setStep(act, steps[steps.count - 1])
+            }
+        }
+    }
+
+    @MainActor
+    private static func seedPlans(_ model: AppModel) {
+        let people = model.allPeople().filter { ["Ada", "Ben"].contains($0.name) }
+        guard let ada = people.first(where: { $0.name == "Ada" }) else { return }
+        if let m = model.nextMoment(for: ada) { mix(model, m, extra: [.cake, .flowers, .dinner]) }
+        for p in people { model.addOccasion(p, type: .christmas, month: 12, day: 25, year: nil) }
+        let today = Calendar.current.startOfDay(for: Date())
+        if let m = ada.occasions.first(where: { $0.type == .christmas })?.moments
+            .filter({ $0.dueDate >= today }).min(by: { $0.dueDate < $1.dueDate }) {
+            mix(model, m, extra: [.stocking, .fromSanta])
+        }
+        model.addCustomHoliday(CustomHoliday(name: "Grandparents' Day", month: 9, day: 13), people: people,
+                               now: OccasionDates.nextDate(month: 9, day: 13, onOrAfter: Date()))
+    }
+
+    /// The year of the next time a holiday falls, today included.
+    private static func nextYear(month: Int, day: Int) -> Int {
+        Calendar.current.component(.year, from: OccasionDates.nextDate(month: month, day: day, onOrAfter: Date()))
+    }
+
+    @MainActor
+    private static func openForPicture(_ model: AppModel) {
+        switch open {
+        case "plan":
+            if let ada = model.allPeople().first(where: { $0.name == "Ada" }), let m = model.nextMoment(for: ada) {
+                model.route = .plan(m.id)
+            }
+        case "christmas":
+            model.push(.holiday(HolidayRef(type: .christmas).raw, nextYear(month: 12, day: 25)))
+        case "grandparents":
+            model.push(.holiday(HolidayRef(type: .custom, name: "Grandparents' Day").raw, nextYear(month: 9, day: 13)))
+        default:
+            break
+        }
     }
 }

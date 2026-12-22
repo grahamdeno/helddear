@@ -307,3 +307,20 @@ struct LineField: View {
         }
     }
 }
+
+/// One readiness mark per part, in order. The marks wrap onto more lines instead of running off the page, however
+/// many parts there are (Fable, PR #171). Words elsewhere on the row say the same thing, so VoiceOver skips the marks.
+struct ReadinessRow: View {
+    let progress: [PartSteps.Progress]
+    var size: CGFloat = 16
+
+    var body: some View {
+        FlowLayout(spacing: 6) {
+            ForEach(Array(progress.enumerated()), id: \.offset) { _, p in
+                StepCircle(progress: p, size: size)
+            }
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .accessibilityHidden(true)
+    }
+}

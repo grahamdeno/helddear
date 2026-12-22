@@ -2,9 +2,10 @@ import SwiftUI
 import UIKit
 
 /// The system back button on every pushed page (design system v4, approved Dec 17, 2026; replaces the hand-drawn
-/// back link of Nov 20). The button names the page you came from ("‹ Home", "‹ Everyone", "‹ Anna"), because each
-/// page carries its own title for the button on the next page to use. The title itself isn't drawn in the bar: every
-/// page already shows its name large. The swipe from the left edge works as the system's own.
+/// back link of Nov 20). On iOS 26 it is a round glass chevron, with no words on screen (Graham chose this, Dec 21,
+/// 2026). Each page still carries its own title, so the back button on the next page has a name ("Home",
+/// "Everyone", "Anna") for VoiceOver and for the menu that opens when the button is held. The title isn't drawn in
+/// the bar: every page already shows its name large. The swipe from the left edge works as the system's own.
 struct PageTitle: ViewModifier {
     let title: String
 
@@ -24,8 +25,8 @@ struct PageTitle: ViewModifier {
     }
 }
 
-/// iOS 26 draws the back button as a bare chevron. This asks for the full button, so the next page's back button
-/// says this page's name ("‹ Home") and VoiceOver reads it.
+/// Asks for the back button that carries this page's name, so the next page's back button is called "Home" (or
+/// "Everyone", "Anna") by VoiceOver and in its hold menu. On iOS 26 the screen still shows the chevron alone.
 private struct BackButtonWords: UIViewControllerRepresentable {
     final class Controller: UIViewController {
         override func didMove(toParent parent: UIViewController?) {
@@ -56,10 +57,13 @@ extension View {
 /// every navigation controller in the app, flows and sheets included.
 private final class SwipeBackDelegate: NSObject, UIGestureRecognizerDelegate {
     static let shared = SwipeBackDelegate()
-    weak var navigation: UINavigationController?
 
+    /// Reads the navigation controller from the swipe itself, so one shared delegate is right for every stack it's
+    /// set on (Fable, PR #171): the swipe goes back only when there is a page to go back to.
     func gestureRecognizerShouldBegin(_ gestureRecognizer: UIGestureRecognizer) -> Bool {
-        (navigation?.viewControllers.count ?? 0) > 1
+        var responder: UIResponder? = gestureRecognizer.view?.next
+        while let current = responder, !(current is UINavigationController) { responder = current.next }
+        return ((responder as? UINavigationController)?.viewControllers.count ?? 0) > 1
     }
 }
 
@@ -68,9 +72,7 @@ private struct SwipeBackEnabler: UIViewControllerRepresentable {
         override func viewDidAppear(_ animated: Bool) {
             super.viewDidAppear(animated)
             guard let nav = navigationController, let pop = nav.interactivePopGestureRecognizer else { return }
-            let delegate = SwipeBackDelegate.shared
-            delegate.navigation = nav
-            pop.delegate = delegate
+            pop.delegate = SwipeBackDelegate.shared
             pop.isEnabled = true
         }
     }

@@ -131,12 +131,7 @@ struct PlanView: View {
 
     /// One readiness mark per part, the same marks as everywhere else (design system v4).
     private var readinessBar: some View {
-        HStack(spacing: 6) {
-            ForEach(parts, id: \.id) { act in
-                StepCircle(progress: PartSteps.progress(step: step(act), family: family(act)), size: 16)
-            }
-        }
-        .accessibilityHidden(true)
+        ReadinessRow(progress: parts.map { PartSteps.progress(step: step($0), family: family($0)) })
     }
 
     private func row(_ act: Act) -> some View {

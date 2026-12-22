@@ -154,16 +154,13 @@ struct RouteView: View {
     }
 }
 
-/// "Close" in words at the top left of a screen that slides up, matching the back links (feedback on build 1019).
+/// Close on a screen that slides up: the round close button, top right, the same as in flows
+/// (design system v4, Fable on PR #171).
 struct CloseToolbar: ToolbarContent {
     let action: () -> Void
     var body: some ToolbarContent {
-        ToolbarItem(placement: .topBarLeading) {
-            Button(action: action) {
-                Text("Close").font(.body).foregroundStyle(Brand.action).fixedSize().frame(minHeight: 44)
-            }
-            .buttonStyle(.plain)
-            .accessibilityLabel("Close")
+        ToolbarItem(placement: .topBarTrailing) {
+            CloseButton(action: action)
         }
         .sharedBackgroundVisibility(.hidden)
     }

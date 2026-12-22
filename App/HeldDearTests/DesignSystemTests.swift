@@ -47,6 +47,21 @@ final class DesignSystemTests: XCTestCase {
         XCTAssertEqual(hex(Brand.action, dark), 0xD98A7E)
     }
 
+    /// Twenty parts don't fit on one line of a narrow card: the marks wrap, and the row never gets wider than the
+    /// space it's given (Fable, PR #171).
+    @MainActor
+    func testTwentyReadinessMarksWrapInsteadOfRunningOff() {
+        let progress: [PartSteps.Progress] = (0..<20).map { [.notStarted, .started, .ready][$0 % 3] }
+        let row = ReadinessRow(progress: progress)
+        let width: CGFloat = 200
+        let renderer = ImageRenderer(content: row.frame(width: width))
+        renderer.proposedSize = ProposedViewSize(width: width, height: nil)
+        guard let image = renderer.uiImage else { return XCTFail("The row didn't draw") }
+        XCTAssertLessThanOrEqual(image.size.width, width + 0.5)
+        // 20 marks of 16 pt with 6 pt gaps need 434 pt in one line, so 200 pt takes at least three lines.
+        XCTAssertGreaterThanOrEqual(image.size.height, 16 * 3 + 6 * 2 - 0.5)
+    }
+
     private func hex(_ color: Color, _ traits: UITraitCollection) -> UInt32 {
         var r: CGFloat = 0, g: CGFloat = 0, b: CGFloat = 0, a: CGFloat = 0
         UIColor(color).resolvedColor(with: traits).getRed(&r, green: &g, blue: &b, alpha: &a)
