@@ -55,7 +55,7 @@ struct FindPicture: View {
                 if let image = pictures.image(for: find) {
                     Image(uiImage: image).resizable().scaledToFill()
                 } else {
-                    Text(find.maker).font(Brand.serif(17, relativeTo: .body, italic: true))
+                    Text(find.maker).font(Brand.serif(.inline, italic: true))
                         .foregroundStyle(Brand.inkMuted).multilineTextAlignment(.center).padding(Brand.space3)
                 }
             }

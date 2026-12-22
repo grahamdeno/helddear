@@ -106,7 +106,7 @@ struct PersonPlanSection: View {
         let ready = rows.filter { $0.progress == .ready }.count
         return VStack(alignment: .leading, spacing: 0) {
             HStack(alignment: .firstTextBaseline) {
-                Text(g.title).font(Brand.serif(20, relativeTo: .title3)).foregroundStyle(Brand.ink)
+                Text(g.title).font(Brand.serif(.inline)).foregroundStyle(Brand.ink)
                     .accessibilityAddTraits(.isHeader)
                 Spacer(minLength: Brand.space2)
                 Text(PlanGroup.summary(ready: ready, total: rows.count)).textStyle(.caption, color: Brand.inkMuted)
@@ -119,8 +119,8 @@ struct PersonPlanSection: View {
         .padding(.horizontal, Brand.space4)
         .padding(.top, Brand.space3)
         .padding(.bottom, Brand.space1)
-        .background(Brand.raised, in: RoundedRectangle(cornerRadius: 12, style: .continuous))
-        .overlay { RoundedRectangle(cornerRadius: 12, style: .continuous).strokeBorder(Brand.raisedLine, lineWidth: 1) }
+        .background(Brand.raised, in: RoundedRectangle(cornerRadius: Brand.radius, style: .continuous))
+        .overlay { RoundedRectangle(cornerRadius: Brand.radius, style: .continuous).strokeBorder(Brand.raisedLine, lineWidth: 1) }
     }
 
     private func row(_ item: Item, first: Bool) -> some View {
@@ -155,41 +155,6 @@ struct PersonPlanSection: View {
     }
 }
 
-/// Where an item stands, as a circle: empty to decide, half on the way, filled with a check when ready. The words
-/// always sit beside it, so the circle is never the only signal.
-struct StepCircle: View {
-    let progress: PartSteps.Progress
-    var size: CGFloat = 20
-
-    var body: some View {
-        ZStack {
-            switch progress {
-            case .notStarted:
-                Circle().strokeBorder(Brand.inkMuted, lineWidth: 1.5)
-            case .started:
-                Circle().strokeBorder(Brand.ink, lineWidth: 1.5)
-                HalfDisc().fill(Brand.ink).padding(1.5)
-            case .ready:
-                Circle().fill(Brand.ink)
-                Image(systemName: "checkmark").font(.system(size: size * 0.5, weight: .bold)).foregroundStyle(Brand.page)
-            }
-        }
-        .frame(width: size, height: size)
-        .accessibilityHidden(true)
-    }
-}
-
-/// The left half of a circle.
-private struct HalfDisc: Shape {
-    func path(in rect: CGRect) -> Path {
-        var p = Path()
-        let c = CGPoint(x: rect.midX, y: rect.midY)
-        p.move(to: CGPoint(x: rect.midX, y: rect.minY))
-        p.addArc(center: c, radius: min(rect.width, rect.height) / 2, startAngle: .degrees(-90), endAngle: .degrees(90), clockwise: true)
-        p.closeSubpath()
-        return p
-    }
-}
 
 /// The day cards on a person's page: one per coming day, left to right in date order, each with a big countdown and
 /// its own readiness bar. The selected card is filled; the plan below is its plan.
@@ -252,7 +217,7 @@ struct PersonDayCards: View {
                 Text(m.label.uppercased()).font(.caption.weight(.semibold)).tracking(1.2).foregroundStyle(fg.opacity(0.8))
                     .lineLimit(lines)
                 HStack(alignment: .firstTextBaseline, spacing: 6) {
-                    Text(c.big).font(Brand.display(52, relativeTo: .largeTitle)).foregroundStyle(fg)
+                    Text(c.big).font(Brand.serif(.title)).foregroundStyle(fg)
                         .lineLimit(1).minimumScaleFactor(0.8)
                     Text(c.unit).textStyle(.callout, color: fg.opacity(0.85))
                 }
@@ -275,9 +240,9 @@ struct PersonDayCards: View {
             }
             .padding(Brand.space4)
             .frame(width: width, alignment: .leading)
-            .background(on ? Brand.ink : Brand.raised, in: RoundedRectangle(cornerRadius: 14, style: .continuous))
-            .overlay { RoundedRectangle(cornerRadius: 14, style: .continuous).strokeBorder(on ? Brand.ink : Brand.raisedLine, lineWidth: 1) }
-            .contentShape(RoundedRectangle(cornerRadius: 14, style: .continuous))
+            .background(on ? Brand.ink : Brand.raised, in: RoundedRectangle(cornerRadius: Brand.radius, style: .continuous))
+            .overlay { RoundedRectangle(cornerRadius: Brand.radius, style: .continuous).strokeBorder(on ? Brand.ink : Brand.raisedLine, lineWidth: 1) }
+            .contentShape(RoundedRectangle(cornerRadius: Brand.radius, style: .continuous))
         }
         .buttonStyle(PressStyle())
         .accessibilityLabel("\(m.label), \(c.big) \(c.unit), \(parts.isEmpty ? "nothing planned" : "\(ready) of \(parts.count) ready")")
@@ -294,10 +259,10 @@ struct PersonDayCards: View {
             .frame(width: big ? 170 : 128)
             .frame(maxHeight: .infinity)
             .overlay {
-                RoundedRectangle(cornerRadius: 14, style: .continuous)
+                RoundedRectangle(cornerRadius: Brand.radius, style: .continuous)
                     .strokeBorder(Brand.raisedLine, style: StrokeStyle(lineWidth: 1.5, dash: [5, 4]))
             }
-            .contentShape(RoundedRectangle(cornerRadius: 14, style: .continuous))
+            .contentShape(RoundedRectangle(cornerRadius: Brand.radius, style: .continuous))
         }
         .buttonStyle(PressStyle())
         .accessibilityLabel(addTitle)

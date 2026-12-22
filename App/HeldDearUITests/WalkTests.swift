@@ -87,6 +87,12 @@ final class WalkTests: XCTestCase {
         }
 
         if tap("Everyone", screen: "People") {
+            // The system back button names the page you came from (design system v4, D1). Let its glass settle
+            // before the picture, so the picture shows the finished button.
+            let backButton = app.navigationBars.buttons.element(boundBy: 0)
+            XCTAssertTrue(backButton.waitForExistence(timeout: 3), "Everyone has no back button")
+            XCTAssertEqual(backButton.label, "Home", "The back button on Everyone should say Home")
+            Thread.sleep(forTimeInterval: 1)
             record("People")
             // A row in Everyone opens the person's page.
             if tap("Ada", screen: "Person from Everyone") {
@@ -101,6 +107,32 @@ final class WalkTests: XCTestCase {
 
         if tap("Christmas", screen: "Holiday") { record("Holiday"); back() }
 
+        print("WALK DONE|\(config)|issues=\(issueCount)")
+    }
+
+    /// Pictures for the design system (Fable on PR #171): a plan with parts in all three readiness states, the
+    /// Christmas page, and the longest holiday name. Each page opens on its own launch, so the picture doesn't depend
+    /// on which day Home features. Runs in default-light, default-dark, big-text and small-phone.
+    func testPlanAndHolidayPictures() throws {
+        try XCTSkipUnless(["default-light", "default-dark", "big-text", "small-phone"].contains(config),
+                          "Runs only in the default, big-text and small-phone setups")
+        for (open, screen, title) in [("plan", "Ada's page, plan in three states", "Ada"),
+                                      ("christmas", "Holiday, Christmas", "Christmas"),
+                                      ("grandparents", "Holiday, Grandparents' Day", "Grandparents' Day")] {
+            app.terminate()
+            app.launchArguments = ["-HeldDearDemo", "-HeldDearDemoPlans", "-HeldDearDemoOpen", open]
+            app.launch()
+            // Each page opens on top of Home, so it has a button back to Home; Home has none. A person's page draws
+            // its own over the photo (until D5), the others use the bar's. Then the page's name must show.
+            let backToHome = app.buttons.matching(NSPredicate(format: "label == 'Home' OR label BEGINSWITH 'Home,' OR label BEGINSWITH 'Back to Home'")).firstMatch
+            let shown = app.staticTexts.matching(NSPredicate(format: "label CONTAINS %@", title)).firstMatch
+            let reached = backToHome.waitForExistence(timeout: 8) && shown.waitForExistence(timeout: 3)
+            XCTAssertTrue(reached, "\(screen) didn't open")
+            print("CHECK|\(config)|\(screen) opened|\(reached ? "pass" : "fail")")
+            Thread.sleep(forTimeInterval: 1)
+            record(screen)
+            if open == "plan" { app.swipeUp(); record("Ada's page, plan in three states, lower") }
+        }
         print("WALK DONE|\(config)|issues=\(issueCount)")
     }
 

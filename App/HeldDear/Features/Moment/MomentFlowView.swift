@@ -116,12 +116,12 @@ struct ChooseStep: View {
             VStack(alignment: .leading, spacing: Brand.space2) {
                 Text("\(name) · \(OccasionDates.shortDate(moment.dueDate)) · \(OccasionDates.countdown(to: moment.dueDate, from: Date()))")
                     .textStyle(.eyebrow)
-                Text("What will you do for \(name)?").font(Brand.display(40)).tracking(-0.8)
+                Text("What will you do for \(name)?").font(Brand.serif(.title)).tracking(-0.8)
                     .foregroundStyle(Brand.ink).fixedSize(horizontal: false, vertical: true)
                     .accessibilityAddTraits(.isHeader)
                 if let last = model.lastYear(for: moment) {
                     Text("Last year: \(last.what.prefix(1).lowercased() + last.what.dropFirst())")
-                        .font(Brand.serif(18, relativeTo: .callout, italic: true)).foregroundStyle(Brand.inkSoft)
+                        .font(Brand.serif(.inline, italic: true)).foregroundStyle(Brand.inkSoft)
                 }
             }
             if let first = wishes.first {
@@ -265,7 +265,7 @@ struct PlanTile: View {
                 }
                 Spacer(minLength: 0)
                 Text(title)
-                    .font(tall ? Brand.display(30, relativeTo: .title2) : Brand.serif(20, relativeTo: .headline))
+                    .font(tall ? Brand.serif(.section) : Brand.serif(.inline))
                     .foregroundStyle(filled ? Brand.onAction : Brand.ink)
                     .multilineTextAlignment(.leading).lineLimit(3)
                 if let caption {
@@ -276,7 +276,7 @@ struct PlanTile: View {
             }
             .frame(maxWidth: .infinity, minHeight: tall ? 150 : 118, alignment: .topLeading)
             .padding(Brand.space4)
-            .background(filled ? Brand.action : Brand.card, in: RoundedRectangle(cornerRadius: Brand.radiusMd, style: .continuous))
+            .background(filled ? Brand.action : Brand.card, in: RoundedRectangle(cornerRadius: Brand.radius, style: .continuous))
             .contentShape(Rectangle())
         }
         .buttonStyle(PressStyle())

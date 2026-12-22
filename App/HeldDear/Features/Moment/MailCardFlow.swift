@@ -149,7 +149,7 @@ struct MailCardFlow: View {
 
     private func introStep(_ n: Int, _ title: String, _ detail: String) -> some View {
         HStack(alignment: .top, spacing: Brand.space3) {
-            Text("\(n)").font(Brand.display(22)).foregroundStyle(Brand.action).frame(width: 22)
+            Text("\(n)").font(Brand.serif(.section)).foregroundStyle(Brand.action).frame(width: 22)
             VStack(alignment: .leading, spacing: 2) {
                 Text(title).textStyle(.bodyStrong)
                 Text(detail).textStyle(.callout, color: Brand.inkMuted).fixedSize(horizontal: false, vertical: true)
@@ -184,7 +184,7 @@ struct MailCardFlow: View {
                         .foregroundStyle(Brand.ink)
                         .padding(.horizontal, Brand.space3)
                         .frame(minHeight: 44)
-                        .overlay { RoundedRectangle(cornerRadius: Brand.radiusMd, style: .continuous).strokeBorder(Brand.line) }
+                        .overlay { RoundedRectangle(cornerRadius: Brand.radius, style: .continuous).strokeBorder(Brand.line) }
                     }
                     .accessibilityLabel("Category: \(currentSection ?? "Cards")")
                 }
@@ -201,7 +201,7 @@ struct MailCardFlow: View {
                 }
                 .padding(.horizontal, Brand.space3)
                 .frame(minHeight: 44)
-                .background(Brand.card, in: RoundedRectangle(cornerRadius: Brand.radiusMd, style: .continuous))
+                .background(Brand.card, in: RoundedRectangle(cornerRadius: Brand.radius, style: .continuous))
             }
             Text(shownCaption(shown.count)).textStyle(.caption, color: Brand.inkMuted)
             if shown.isEmpty {
@@ -275,9 +275,9 @@ struct MailCardFlow: View {
                         .frame(height: 170)
                         .frame(maxWidth: .infinity)
                         .background(Brand.card)
-                        .clipShape(RoundedRectangle(cornerRadius: Brand.radiusSm, style: .continuous))
+                        .clipShape(RoundedRectangle(cornerRadius: Brand.radiusArt, style: .continuous))
                         .overlay {
-                            RoundedRectangle(cornerRadius: Brand.radiusSm, style: .continuous)
+                            RoundedRectangle(cornerRadius: Brand.radiusArt, style: .continuous)
                                 .strokeBorder(card?.id == c.id ? Brand.action : Color.clear, lineWidth: 3)
                         }
                         Text(c.name.trimmingCharacters(in: .whitespaces)).textStyle(.caption, color: Brand.ink).lineLimit(2)
@@ -304,7 +304,7 @@ struct MailCardFlow: View {
                     .lineLimit(4...8)
                     .textStyle(.body)
                     .padding(Brand.space4)
-                    .background(Brand.card, in: RoundedRectangle(cornerRadius: Brand.radiusMd, style: .continuous))
+                    .background(Brand.card, in: RoundedRectangle(cornerRadius: Brand.radius, style: .continuous))
                     .onChange(of: message) { _, m in
                         let room = max(0, limit - wishes.count)
                         if m.count > room { message = String(m.prefix(room)) }
@@ -362,7 +362,7 @@ struct MailCardFlow: View {
                             }
                         }
                             .frame(width: 64, height: 88)
-                            .clipShape(RoundedRectangle(cornerRadius: 8, style: .continuous))
+                            .clipShape(RoundedRectangle(cornerRadius: Brand.radiusArt, style: .continuous))
                         VStack(alignment: .leading, spacing: 4) {
                             Text(card.name).textStyle(.bodyStrong)
                             Text(price).textStyle(.callout, color: Brand.inkMuted)
@@ -529,7 +529,7 @@ struct AddressForm: View {
             .textStyle(.body)
             .padding(.horizontal, Brand.space4)
             .frame(minHeight: 52)
-            .background(Brand.card, in: RoundedRectangle(cornerRadius: Brand.radiusMd, style: .continuous))
+            .background(Brand.card, in: RoundedRectangle(cornerRadius: Brand.radius, style: .continuous))
     }
 }
 
@@ -554,8 +554,8 @@ struct HandwrittenSample: View {
         }
         .padding(20)
         .frame(maxWidth: .infinity, alignment: .leading)
-        .background(Color(red: 0.99, green: 0.97, blue: 0.92), in: RoundedRectangle(cornerRadius: 6, style: .continuous))
-        .overlay(RoundedRectangle(cornerRadius: 6, style: .continuous).strokeBorder(Color.black.opacity(0.08), lineWidth: 1))
+        .background(Color(red: 0.99, green: 0.97, blue: 0.92), in: RoundedRectangle(cornerRadius: Brand.radiusArt, style: .continuous))
+        .overlay(RoundedRectangle(cornerRadius: Brand.radiusArt, style: .continuous).strokeBorder(Color.black.opacity(0.08), lineWidth: 1))
         .rotationEffect(.degrees(-1.2))
         .overlay(alignment: .bottomTrailing) {
             Text("An example").textStyle(.caption, color: Brand.inkMuted).offset(y: 22)
@@ -626,7 +626,7 @@ struct CardViewer: View {
                     .font(.body.weight(.semibold)).foregroundStyle(.black)
                     .lineLimit(1).minimumScaleFactor(0.8)
                     .frame(maxWidth: .infinity, minHeight: 54)
-                    .background(Color.white, in: RoundedRectangle(cornerRadius: 6, style: .continuous))
+                    .background(Color.white, in: RoundedRectangle(cornerRadius: Brand.radiusArt, style: .continuous))
             }
             .padding(.horizontal, Brand.space5)
             .padding(.bottom, card.safeInside != nil ? Brand.space6 : Brand.space4)

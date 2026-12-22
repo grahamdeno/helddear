@@ -251,7 +251,7 @@ struct ItemFlowView: View {
             TextField(placeholder, text: text)
                 .textStyle(.body)
                 .padding(.horizontal, Brand.space4).frame(minHeight: 52)
-                .background(Brand.card, in: RoundedRectangle(cornerRadius: Brand.radiusMd, style: .continuous))
+                .background(Brand.card, in: RoundedRectangle(cornerRadius: Brand.radius, style: .continuous))
         }
     }
 

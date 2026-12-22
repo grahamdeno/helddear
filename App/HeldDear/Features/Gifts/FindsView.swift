@@ -17,7 +17,7 @@ struct FindsView: View {
                 VStack(alignment: .leading, spacing: Brand.space1) {
                     Text("Finds").textStyle(.title).accessibilityAddTraits(.isHeader)
                     Text("Unusual things from small makers, chosen by hand.")
-                        .font(Brand.serif(18, relativeTo: .callout, italic: true)).foregroundStyle(Brand.inkSoft)
+                        .font(Brand.serif(.inline, italic: true)).foregroundStyle(Brand.inkSoft)
                 }
                 filters
                 if finds.isEmpty {
@@ -115,10 +115,10 @@ struct FindCard: View {
         VStack(alignment: .leading, spacing: 4) {
             FindPicture(find: find)
                 .aspectRatio(4 / 5, contentMode: .fit)
-                .clipShape(RoundedRectangle(cornerRadius: 10, style: .continuous))
-                .overlay { RoundedRectangle(cornerRadius: 10, style: .continuous).strokeBorder(Brand.raisedLine, lineWidth: 1) }
+                .clipShape(RoundedRectangle(cornerRadius: Brand.radius, style: .continuous))
+                .overlay { RoundedRectangle(cornerRadius: Brand.radius, style: .continuous).strokeBorder(Brand.raisedLine, lineWidth: 1) }
                 .padding(.bottom, 4)
-            Text(find.name).font(Brand.serif(17, relativeTo: .body)).foregroundStyle(Brand.ink)
+            Text(find.name).font(Brand.serif(.inline)).foregroundStyle(Brand.ink)
                 .multilineTextAlignment(.leading).lineLimit(2)
             Text([find.maker, FindsView.shownPrice(find)].compactMap { $0 }.joined(separator: " · "))
                 .textStyle(.caption, color: Brand.inkMuted).lineLimit(2).multilineTextAlignment(.leading)
@@ -150,15 +150,15 @@ struct FindDetail: View {
         FlowScreen(onClose: { dismiss() }) {
             FindPicture(find: find)
                 .frame(height: 260)
-                .clipShape(RoundedRectangle(cornerRadius: 12, style: .continuous))
+                .clipShape(RoundedRectangle(cornerRadius: Brand.radius, style: .continuous))
             VStack(alignment: .leading, spacing: Brand.space2) {
                 Text(find.dependable ? "A dependable pick" : "A find").textStyle(.eyebrow, color: Brand.action)
-                Text(find.name).font(Brand.display(36, relativeTo: .largeTitle)).foregroundStyle(Brand.ink)
+                Text(find.name).font(Brand.serif(.title)).foregroundStyle(Brand.ink)
                     .fixedSize(horizontal: false, vertical: true)
                     .accessibilityAddTraits(.isHeader)
                 Text([find.maker, FindsView.shownPrice(find)].compactMap { $0 }.joined(separator: " · "))
                     .textStyle(.callout, color: Brand.inkSoft)
-                Text(find.why).font(Brand.serif(19, relativeTo: .body)).foregroundStyle(Brand.inkSoft)
+                Text(find.why).font(Brand.serif(.inline)).foregroundStyle(Brand.inkSoft)
                     .fixedSize(horizontal: false, vertical: true)
                 if !find.arrives.isEmpty { Text(find.arrives).textStyle(.caption, color: Brand.inkMuted) }
             }

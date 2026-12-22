@@ -64,16 +64,11 @@ struct HolidayView: View {
         let next = Holidays.nextUp(rows.map { (name: $0.name, ready: $0.ready, total: $0.total) })
         return FlowScreen {
             Eyebrow(text: eyebrow)
-            Text(ref.label)
-                .font(Brand.display(60, relativeTo: .largeTitle)).tracking(-1)
-                .foregroundStyle(Brand.ink)
-                .lineLimit(3).minimumScaleFactor(0.8)
-                .fixedSize(horizontal: false, vertical: true)
-                .accessibilityAddTraits(.isHeader)
+            HolidayTitle(label: ref.label)
             TipLine(FirstUseTips.pick([(.holiday, true)]))
             VStack(alignment: .leading, spacing: Brand.space2) {
                 Text(Holidays.subline(daysLeft: days, people: rows.count))
-                    .font(Brand.serif(20, relativeTo: .body)).foregroundStyle(Brand.inkSoft)
+                    .font(Brand.serif(.inline)).foregroundStyle(Brand.inkSoft)
                 Text(Holidays.summary(peopleReady: peopleReady, people: rows.count, thingsReady: thingsReady, things: things))
                     .textStyle(.callout, color: Brand.inkSoft)
             }
@@ -164,17 +159,12 @@ struct HolidayView: View {
                 PersonPortrait(person: model.person(row.personID), size: 44)
                 VStack(alignment: .leading, spacing: Brand.space2) {
                     HStack(alignment: .firstTextBaseline) {
-                        Text(row.name).font(Brand.serif(22, relativeTo: .title3)).foregroundStyle(Brand.ink)
+                        Text(row.name).font(Brand.serif(.section)).foregroundStyle(Brand.ink)
                             .multilineTextAlignment(.leading)
                         Spacer(minLength: Brand.space2)
                         Text(readyText(row)).textStyle(.caption, color: Brand.inkMuted)
                     }
-                    HStack(spacing: 3) {
-                        ForEach(Array(row.progress.enumerated()), id: \.offset) { _, p in
-                            Rectangle().fill(segmentColor(p)).frame(height: 6)
-                        }
-                    }
-                    .accessibilityHidden(true)
+                    ReadinessRow(progress: row.progress)
                 }
                 Image(systemName: "chevron.right").font(.system(size: 13)).foregroundStyle(Brand.inkMuted)
                     .accessibilityHidden(true)
@@ -189,14 +179,6 @@ struct HolidayView: View {
         .accessibilityLabel("\(row.name), \(readyText(row))")
         .accessibilityHint("Opens \(row.name)'s plan for \(ref.label)")
         .accessibilityAddTraits(.isButton)
-    }
-
-    private func segmentColor(_ p: PartSteps.Progress) -> Color {
-        switch p {
-        case .ready: Brand.ink
-        case .started: Brand.inkMuted.opacity(0.5)
-        case .notStarted: Brand.line
-        }
     }
 
     // MARK: Add people
@@ -362,5 +344,39 @@ struct TraditionEditor: View {
         }
         .buttonStyle(.plain)
         .accessibilityAddTraits(on ? [.isButton, .isSelected] : .isButton)
+    }
+}
+
+/// The holiday's name at the Page size when its longest word fits the width on one line, else at the Title size,
+/// so a long name ("Thanksgiving", "Grandparents' Day") never breaks inside a word (Fable, PR #171). Each choice
+/// measures the longest word alone; the name itself wraps only between words.
+private struct HolidayTitle: View {
+    let label: String
+
+    private var longestWord: String {
+        label.split(separator: " ").map(String.init).max { $0.count < $1.count } ?? label
+    }
+
+    var body: some View {
+        ViewThatFits(in: .horizontal) {
+            title(.page)
+            title(.title)
+        }
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel(label)
+        .accessibilityAddTraits(.isHeader)
+    }
+
+    private func title(_ size: Brand.SerifSize) -> some View {
+        ZStack(alignment: .topLeading) {
+            // The width test: the longest word on one line. It takes no height.
+            Text(longestWord).font(Brand.serif(size)).tracking(-1)
+                .lineLimit(1).fixedSize().hidden().frame(height: 0)
+            Text(label).font(Brand.serif(size)).tracking(-1)
+                .foregroundStyle(Brand.ink)
+                .lineLimit(3).minimumScaleFactor(size == .title ? 0.7 : 1)
+                .fixedSize(horizontal: false, vertical: true)
+                .frame(idealWidth: 0, maxWidth: .infinity, alignment: .leading)
+        }
     }
 }

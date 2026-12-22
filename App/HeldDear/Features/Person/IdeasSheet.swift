@@ -26,7 +26,7 @@ struct IdeasSheet: View {
             if let error { Text(error).textStyle(.callout, color: Brand.inkMuted) }
             ForEach(ideas, id: \.title) { idea in
                 VStack(alignment: .leading, spacing: Brand.space2) {
-                    Text(idea.title).font(Brand.serif(22, relativeTo: .title3)).foregroundStyle(Brand.ink)
+                    Text(idea.title).font(Brand.serif(.section)).foregroundStyle(Brand.ink)
                     Text(idea.why).textStyle(.callout, color: Brand.inkMuted)
                     if saved.contains(idea.title) {
                         Text("Saved to \(person.name)'s ideas").textStyle(.caption, color: Brand.inkMuted)

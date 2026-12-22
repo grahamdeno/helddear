@@ -17,7 +17,7 @@ struct WriteForMe: View {
                 ForEach(options, id: \.self) { line in
                     Button { text = line; options = [] } label: {
                         HStack(alignment: .top, spacing: Brand.space3) {
-                            Text(line).font(Brand.serif(17, relativeTo: .body, italic: true)).foregroundStyle(Brand.ink)
+                            Text(line).font(Brand.serif(.inline, italic: true)).foregroundStyle(Brand.ink)
                                 .multilineTextAlignment(.leading)
                             Spacer(minLength: 0)
                             Text("Use").textStyle(.caption, color: Brand.action)

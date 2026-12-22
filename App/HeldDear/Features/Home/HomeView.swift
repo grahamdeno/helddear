@@ -29,6 +29,7 @@ struct HomeView: View {
                         .sharedBackgroundVisibility(.hidden)
                 }
                 .tint(Brand.ink)
+                .pageTitle("Home")
                 .addFromContacts(isPresented: $addingFromContacts)
                 .navigationDestination(for: Nav.self) { nav in
                     NavPage(nav: nav)
@@ -231,10 +232,10 @@ struct HomeView: View {
     private var emptyState: some View {
         VStack(spacing: Brand.space4) {
             Spacer()
-            Text("Who do you keep remembered?").font(Brand.display(48)).foregroundStyle(Brand.ink)
+            Text("Who do you keep remembered?").font(Brand.serif(.title)).foregroundStyle(Brand.ink)
                 .multilineTextAlignment(.center)
             Text("Add the people whose days matter. Held Dear does the remembering.")
-                .font(Brand.serif(19, italic: true)).foregroundStyle(Brand.inkSoft).multilineTextAlignment(.center)
+                .font(Brand.serif(.inline, italic: true)).foregroundStyle(Brand.inkSoft).multilineTextAlignment(.center)
             Spacer()
             PrimaryButton(title: "Add from Contacts") { addingFromContacts = true }
             SecondaryButton(title: "Add someone") { model.route = .addBirthday("") }
@@ -726,7 +727,7 @@ struct HeroPhoto: View {
         }
         .frame(maxWidth: .infinity)
         .frame(height: height)
-        .clipShape(RoundedRectangle(cornerRadius: Brand.radiusSm, style: .continuous))
+        .clipShape(RoundedRectangle(cornerRadius: Brand.radiusArt, style: .continuous))
         .accessibilityHidden(true)
     }
 }
@@ -752,13 +753,13 @@ enum HolidayCollapse {
     }
 }
 
-/// One page pushed from Home, with its back link.
+/// One page pushed from Home, with the system back button.
 struct NavPage: View {
     @EnvironmentObject var model: AppModel
     let nav: Nav
 
     var body: some View {
-        page.backLink(model.backTitle(for: nav))
+        page.pageTitle(model.title(of: nav))
     }
 
     @ViewBuilder private var page: some View {
@@ -926,7 +927,7 @@ struct FeaturedSlots<MainButton: View, LinkLine: View>: View {
             .zIndex(1)
             .accessibilityHint(openHint)
             Text(subline)
-                .font(Brand.display(24, relativeTo: .title3, italic: true)).foregroundStyle(Brand.inkSoft)
+                .font(Brand.serif(.section, italic: true)).foregroundStyle(Brand.inkSoft)
                 // At the largest text sizes the line wraps instead of being cut short (walk run 2, Nov 24, 2026).
                 .lineLimit(typeSize.isAccessibilitySize ? 3 : 1).minimumScaleFactor(0.8)
                 .multilineTextAlignment(.center)
@@ -1023,7 +1024,7 @@ struct YouCircle: View {
         ZStack {
             Circle().strokeBorder(Brand.inkMuted, lineWidth: 1)
             if let initial {
-                Text(initial).font(Brand.serif(17, relativeTo: .body)).foregroundStyle(Brand.ink)
+                Text(initial).font(Brand.serif(.inline)).foregroundStyle(Brand.ink)
             } else {
                 Image(systemName: "person").font(.system(size: 15)).foregroundStyle(Brand.ink)
             }

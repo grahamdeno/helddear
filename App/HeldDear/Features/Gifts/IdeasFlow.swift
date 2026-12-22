@@ -13,10 +13,11 @@ struct IdeasFlow: View {
     var body: some View {
         NavigationStack(path: $path) {
             IdeasList(moment: moment) { path.append($0) }
+                .pageTitle("Ideas")
                 .navigationDestination(for: IdeaItem.self) { item in
-                    // A pushed idea gets the same named back link as every other page; no second close.
+                    // A pushed idea gets the system back button, named "Ideas"; no second close.
                     IdeaDetail(moment: moment, item: item)
-                        .backLink("Ideas")
+                        .pageTitle(item.title)
                 }
                 .toolbar { CloseToolbar { model.route = nil } }
                 .plainBar()
@@ -63,9 +64,9 @@ struct IdeasList: View {
             VStack(alignment: .leading, spacing: 0) {
                 // One calm page (Graham, Nov 22, 2026): one line for the date, saved ideas first, one card with one
                 // oxblood button when nothing's here yet, and the kids only for someone they'd give to.
-                Text("Ideas for \(name)").font(Brand.display(42)).tracking(-0.8).foregroundStyle(Brand.ink)
+                Text("Ideas for \(name)").font(Brand.serif(.title)).tracking(-0.8).foregroundStyle(Brand.ink)
                     .accessibilityAddTraits(.isHeader)
-                Text(subline).font(Brand.serif(18, relativeTo: .callout, italic: true)).foregroundStyle(Brand.inkSoft)
+                Text(subline).font(Brand.serif(.inline, italic: true)).foregroundStyle(Brand.inkSoft)
                     .padding(.top, 2)
 
                 if !shelf.isEmpty {
@@ -154,7 +155,7 @@ struct IdeasList: View {
         }
         .padding(Brand.space5)
         .frame(maxWidth: .infinity, alignment: .leading)
-        .background(Brand.card, in: RoundedRectangle(cornerRadius: Brand.radiusMd, style: .continuous))
+        .background(Brand.card, in: RoundedRectangle(cornerRadius: Brand.radius, style: .continuous))
     }
 
     private func section(_ title: String) -> some View {
@@ -174,7 +175,7 @@ struct IdeasList: View {
             HStack(alignment: .top, spacing: Brand.space4) {
                 IdeaThumb(item: item, side: 72)
                 VStack(alignment: .leading, spacing: 3) {
-                    Text(item.title).font(Brand.serif(19, relativeTo: .headline)).foregroundStyle(Brand.ink)
+                    Text(item.title).font(Brand.serif(.inline)).foregroundStyle(Brand.ink)
                         .multilineTextAlignment(.leading).lineLimit(3)
                     if let why = item.why {
                         Text(why).font(.footnote).foregroundStyle(Brand.inkSoft).multilineTextAlignment(.leading).lineLimit(3)
@@ -227,7 +228,7 @@ struct IdeaThumb: View {
             }
         }
         .frame(width: side, height: side)
-        .clipShape(RoundedRectangle(cornerRadius: Brand.radiusSm, style: .continuous))
+        .clipShape(RoundedRectangle(cornerRadius: Brand.radiusArt, style: .continuous))
         .accessibilityHidden(true)
     }
 
@@ -261,10 +262,10 @@ struct IdeaDetail: View {
                 }
                 VStack(alignment: .leading, spacing: Brand.space2) {
                     Text(sourceLabel).textStyle(.eyebrow, color: Brand.action)
-                    Text(item.title).font(Brand.display(34)).tracking(-0.5).foregroundStyle(Brand.ink)
+                    Text(item.title).font(Brand.serif(.title)).tracking(-0.5).foregroundStyle(Brand.ink)
                         .fixedSize(horizontal: false, vertical: true)
                     if let why = item.why {
-                        Text(why).font(Brand.serif(19, relativeTo: .body)).foregroundStyle(Brand.inkSoft)
+                        Text(why).font(Brand.serif(.inline)).foregroundStyle(Brand.inkSoft)
                     }
                     if let host = item.url.flatMap(URL.init(string:))?.host() {
                         Text(host.replacingOccurrences(of: "www.", with: "")).textStyle(.caption, color: Brand.inkMuted)
@@ -326,9 +327,9 @@ struct ArrivalStep: View {
         FlowScreen {
             VStack(alignment: .leading, spacing: Brand.space2) {
                 Text("\(name) · \(OccasionDates.shortDate(moment.dueDate))").textStyle(.eyebrow)
-                Text("Ordered.").font(Brand.display(52)).foregroundStyle(Brand.ink)
+                Text("Ordered.").font(Brand.serif(.title)).foregroundStyle(Brand.ink)
                 Text("Arrives by \(arrives.formatted(.dateTime.month(.wide).day())).")
-                    .font(Brand.display(24, relativeTo: .title3, italic: true)).foregroundStyle(Brand.inkSoft)
+                    .font(Brand.serif(.section, italic: true)).foregroundStyle(Brand.inkSoft)
             }
             VStack(alignment: .leading, spacing: 0) {
                 step("Ordered", item.title, on: true)

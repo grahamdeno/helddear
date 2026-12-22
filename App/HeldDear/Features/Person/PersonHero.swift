@@ -73,7 +73,7 @@ struct PersonHero: View {
                     .lineLimit(NameSize.maxLines).minimumScaleFactor(0.8)
                     .accessibilityAddTraits(.isHeader)
                 Text(current.caption)
-                    .font(Brand.display(20, relativeTo: .title3, italic: true)).foregroundStyle(Brand.inkSoft)
+                    .font(Brand.serif(.inline, italic: true)).foregroundStyle(Brand.inkSoft)
                     .lineLimit(2)
                     .accessibilityLabel(page == 0 ? current.caption : "Photo from \(current.caption)")
                 if pages.count > 1 {
@@ -128,7 +128,7 @@ struct PersonHero: View {
                     FaceFillImage(image: image, faceY: 0.32, chosen: PhotoFocus.box(for: person.photoFiles.last))
                 } else {
                     Brand.faceFill(for: person.name)
-                    Text(person.initials).font(Brand.display(140)).foregroundStyle(Brand.ink.opacity(0.35))
+                    Text(person.initials).font(Brand.serif(.hero)).foregroundStyle(Brand.ink.opacity(0.35))
                         .padding(.bottom, 120)
                 }
             }

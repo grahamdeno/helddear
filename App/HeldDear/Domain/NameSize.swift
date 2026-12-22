@@ -6,7 +6,7 @@ enum NameSize {
     /// Home's featured name.
     static func featured(_ name: String) -> CGFloat {
         switch name.count {
-        case ...5: 128
+        case ...5: 112  // the Hero size (design system v4); longer names step down to fit
         case 6...8: 100
         case 9...12: 76
         default: 60
