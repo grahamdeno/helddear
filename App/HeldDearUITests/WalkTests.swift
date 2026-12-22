@@ -122,10 +122,11 @@ final class WalkTests: XCTestCase {
             app.terminate()
             app.launchArguments = ["-HeldDearDemo", "-HeldDearDemoPlans", "-HeldDearDemoOpen", open]
             app.launch()
-            // Each page opens on top of Home, so it has a back button; Home has none. Then its name must show.
-            let backButton = app.navigationBars.buttons.element(boundBy: 0)
+            // Each page opens on top of Home, so it has a button back to Home; Home has none. A person's page draws
+            // its own over the photo (until D5), the others use the bar's. Then the page's name must show.
+            let backToHome = app.buttons.matching(NSPredicate(format: "label == 'Home' OR label BEGINSWITH 'Home,' OR label BEGINSWITH 'Back to Home'")).firstMatch
             let shown = app.staticTexts.matching(NSPredicate(format: "label CONTAINS %@", title)).firstMatch
-            let reached = backButton.waitForExistence(timeout: 8) && shown.waitForExistence(timeout: 3)
+            let reached = backToHome.waitForExistence(timeout: 8) && shown.waitForExistence(timeout: 3)
             XCTAssertTrue(reached, "\(screen) didn't open")
             print("CHECK|\(config)|\(screen) opened|\(reached ? "pass" : "fail")")
             Thread.sleep(forTimeInterval: 1)
